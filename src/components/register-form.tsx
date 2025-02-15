@@ -1,91 +1,172 @@
-import { cn } from "@/lib/utils";
+"use client";
+
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useState } from "react";
+import Image from "next/image";
+import { Loader2, X } from "lucide-react";
+import { signUp } from "@/lib/auth-client";
+import { toast } from "sonner";
+import { useRouter } from "next/navigation";
 
-export function RegisterForm({
-  className,
-  ...props
-}: React.ComponentPropsWithoutRef<"div">) {
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const formData = new FormData(e.currentTarget);
+export function RegisterForm() {
+  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [passwordConfirmation, setPasswordConfirmation] = useState("");
+  const [image, setImage] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const router = useRouter();
+  const [loading, setLoading] = useState(false);
 
-    try {
-      const username = formData.get("username");
-      const email = formData.get("email");
-      const password = formData.get("password");
-      const confirmPassword = formData.get("confirm-password");
-
-      console.log({ username, email, password, confirmPassword });
-
-      window.location.href = "/";
-    } catch (error) {
-      console.error("Registration failed:", error);
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setImage(file);
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImagePreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
     }
   };
 
   return (
-    <div className={cn("flex flex-col gap-6", className)} {...props}>
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-2xl">Register</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit}>
-            <div className="flex flex-col gap-6">
-              <div className="grid gap-2">
-                <Label htmlFor="username">Username</Label>
-                <Input
-                  id="username"
-                  name="username"
-                  type="text"
-                  placeholder="hotdog123"
-                  required
-                />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="email">Email</Label>
-                <Input
-                  id="email"
-                  name="email"
-                  type="email"
-                  placeholder="grilledcheese@example.com"
-                  required
-                />
-              </div>
-              <div className="grid gap-4">
-                <div className="grid gap-2">
-                  <div className="flex items-center">
-                    <Label htmlFor="password">Password</Label>
-                  </div>
-                  <Input
-                    id="password"
-                    name="password"
-                    type="password"
-                    required
+    <Card className="z-50 rounded-md rounded-t-none max-w-md">
+      <CardHeader>
+        <CardTitle className="text-lg md:text-xl">Sign Up</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div className="grid gap-4">
+          <div className="grid gap-2">
+            <Label htmlFor="email">Email</Label>
+            <Input
+              id="email"
+              type="email"
+              placeholder="burger@example.com"
+              required
+              onChange={(e) => {
+                setEmail(e.target.value);
+              }}
+              value={email}
+            />
+          </div>
+          <div className="grid gap-2">
+            <Label htmlFor="email">Username</Label>
+            <Input
+              id="username"
+              type="text"
+              placeholder="grilled_cheese_123"
+              required
+              onChange={(e) => {
+                setUsername(e.target.value);
+              }}
+              value={username}
+            />
+          </div>
+          <div className="grid gap-2">
+            <Label htmlFor="password">Password</Label>
+            <Input
+              id="password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="new-password"
+              placeholder="Password"
+            />
+          </div>
+          <div className="grid gap-2">
+            <Label htmlFor="password">Confirm Password</Label>
+            <Input
+              id="password_confirmation"
+              type="password"
+              value={passwordConfirmation}
+              onChange={(e) => setPasswordConfirmation(e.target.value)}
+              autoComplete="new-password"
+              placeholder="Confirm Password"
+            />
+          </div>
+          <div className="grid gap-2">
+            <Label htmlFor="image">Profile Image (optional)</Label>
+            <div className="flex items-end gap-4">
+              {imagePreview && (
+                <div className="relative w-16 h-16 rounded-sm overflow-hidden">
+                  <Image
+                    src={imagePreview}
+                    alt="Profile preview"
+                    layout="fill"
+                    objectFit="cover"
                   />
                 </div>
-                <div className="grid gap-2">
-                  <div className="flex items-center">
-                    <Label htmlFor="confirmPassword">Repeat Password</Label>
-                  </div>
-                  <Input
-                    id="confirmPassword"
-                    name="confirmPassword"
-                    type="password"
-                    required
+              )}
+              <div className="flex items-center gap-2 w-full">
+                <Input
+                  id="image"
+                  type="file"
+                  accept="image/*"
+                  onChange={handleImageChange}
+                  className="w-full"
+                />
+                {imagePreview && (
+                  <X
+                    className="cursor-pointer"
+                    onClick={() => {
+                      setImage(null);
+                      setImagePreview(null);
+                    }}
                   />
-                </div>
+                )}
               </div>
-              <Button type="submit" className="w-full">
-                Register
-              </Button>
             </div>
-          </form>
-        </CardContent>
-      </Card>
-    </div>
+          </div>
+          <Button
+            type="submit"
+            className="w-full"
+            disabled={loading}
+            onClick={async () => {
+              await signUp.email({
+                email,
+                username,
+                password,
+                name: "N/A",
+                image: image ? await convertImageToBase64(image) : "",
+                callbackURL: "/",
+                fetchOptions: {
+                  onResponse: () => {
+                    setLoading(false);
+                  },
+                  onRequest: () => {
+                    setLoading(true);
+                  },
+                  onError: (ctx) => {
+                    toast.error(ctx.error.message);
+                  },
+                  onSuccess: async () => {
+                    router.push("/");
+                  },
+                },
+              });
+            }}
+          >
+            {loading ? (
+              <Loader2 size={16} className="animate-spin" />
+            ) : (
+              "Create an account"
+            )}
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
   );
+}
+
+async function convertImageToBase64(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => resolve(reader.result as string);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
 }
