@@ -36,44 +36,30 @@ const SandwichPostForm: React.FC = () => {
   const handlePost = async () => {
     if (!title || !imageFile) return;
   
-    // Create a temporary URL for preview only
-    const previewUrl = URL.createObjectURL(imageFile);
-    
-    // For a real application, you would upload this image to a storage service
-    // and get back a permanent URL. For this example, we'll use the filename
-    const image_url = imageFile.name; // In a real app, this would be the URL from your storage service
-    
-    const postData = {
-      user_id: "sample-user-id", // Replace with actual user ID
-      title,
-      image_url,
-      caption,
-    };
-  
     try {
-      // Send the post data to the API route
+      // Upload the image file to a storage service (e.g., Cloudinary, AWS S3)
+      // For now, we'll use a placeholder URL
+      const image_url = URL.createObjectURL(imageFile);
+  
+      // Make the API request to create the post
       const response = await fetch("/api/post/create", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(postData),
+        body: JSON.stringify({
+          title,
+          image_url,
+          caption,
+        }),
       });
-      
+  
       if (!response.ok) {
-        throw new Error(`Error: ${response.status}`);
+        throw new Error("Failed to create post");
       }
-      
+  
       const createdPost = await response.json();
-      
-      // For display purposes, use the preview URL
-      createdPost.image_url = previewUrl;
-      
-      // Update the local state with the post returned from the API
-      setPosts((prevPosts) => [createdPost, ...prevPosts]);
-      setTitle("");
-      setImageFile(null);
-      setCaption("");
+      console.log("Created post:", createdPost);
     } catch (error) {
       console.error("Error creating post:", error);
     }
