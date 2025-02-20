@@ -7,7 +7,7 @@ import { authClient } from "@/lib/auth-client";
 
 export default function ProfilePage() {
   const { data: session } = authClient.useSession();
-  const username = session?.user?.username || "";
+  const username = session?.user?.username || " ";
 
   return (
     <div className="min-h-screen bg-black">
