@@ -25,6 +25,7 @@ model User {
   accounts      Account[]
 
   username String?
+  Post     Post[]
 
   @@unique([email])
   @@unique([username])
@@ -40,6 +41,7 @@ model Session {
   ipAddress String?
   userAgent String?
   userId    String
+  posts     Post[]
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([token])
@@ -74,6 +76,20 @@ model Verification {
   updatedAt  DateTime?
 
   @@map("verification")
+}
+
+model Post {
+  id         String   @id @default(uuid())
+  user_id    String
+  title      String
+  image_url  String
+  caption    String?
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  user      User     @relation(fields: [user_id], references: [id])
+  Session   Session? @relation(fields: [sessionId], references: [id])
+  sessionId String?
 }
 
 model Board {
