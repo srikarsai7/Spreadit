@@ -4,6 +4,9 @@ import React, { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { useSession } from "@/lib/auth-client";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 
 const Textarea = ({ ...props }) => (
   <textarea
@@ -22,10 +25,29 @@ interface SandwichPost {
 }
 
 const SandwichPostForm: React.FC = () => {
+  const router = useRouter();
   const [title, setTitle] = useState("");
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [caption, setCaption] = useState("");
   const [posts, setPosts] = useState<SandwichPost[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const { data: session, isPending } = useSession();
+
+  useEffect(() => {
+    if (!isPending && !session) {
+      router.push("/login");
+    }
+  }, [session, isPending, router]);
+
+  if (isPending) {
+    return <div>Loading...</div>;
+  }
+
+  if (!session) {
+    return null;
+  }
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
@@ -34,16 +56,20 @@ const SandwichPostForm: React.FC = () => {
   };
 
   const handlePost = async () => {
-    if (!title || !imageFile) return;
+    if (!title || !imageFile) {
+      setError("Please provide both a title and an image");
+      return;
+    }
+
+    setIsLoading(true);
+    setError(null);
   
     try {
-      // Upload the image file to a storage service (e.g., Cloudinary, AWS S3)
-      // For now, we'll use a placeholder URL
       const image_url = URL.createObjectURL(imageFile);
   
-      // Make the API request to create the post
       const response = await fetch("/api/post/create", {
         method: "POST",
+        credentials: 'include',
         headers: {
           "Content-Type": "application/json",
         },
@@ -55,38 +81,56 @@ const SandwichPostForm: React.FC = () => {
       });
   
       if (!response.ok) {
-        throw new Error("Failed to create post");
+        const errorResponse = await response.json();
+        throw new Error(errorResponse.message || "Failed to create post");
       }
   
       const createdPost = await response.json();
-      console.log("Created post:", createdPost);
+      setPosts(prev => [createdPost, ...prev]);
+      
+      setTitle("");
+      setImageFile(null);
+      setCaption("");
     } catch (error) {
-      console.error("Error creating post:", error);
+      setError(error instanceof Error ? error.message : "An error occurred while creating the post");
+    } finally {
+      setIsLoading(false);
     }
   };
 
   return (
     <div className="max-w-lg mx-auto p-4 space-y-4">
       <h2 className="text-xl font-bold">Post a Sandwich</h2>
+      {error && (
+        <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
+          {error}
+        </div>
+      )}
       <Input
         placeholder="Title"
         value={title}
         onChange={(e) => setTitle(e.target.value)}
+        disabled={isLoading}
       />
       <input
         type="file"
         accept="image/*"
         onChange={handleFileChange}
         className="w-full p-2 border rounded-md"
+        disabled={isLoading}
       />
       <Textarea
-        styles="color:#fff;"
         placeholder="Caption (optional)"
         value={caption}
         onChange={(e: { target: { value: React.SetStateAction<string>; }; }) => setCaption(e.target.value)}
+        disabled={isLoading}
       />
-      <Button onClick={handlePost} className="w-full">
-        Post
+      <Button 
+        onClick={handlePost} 
+        className="w-full"
+        disabled={isLoading}
+      >
+        {isLoading ? "Posting..." : "Post"}
       </Button>
 
       <div className="space-y-4 mt-4">
