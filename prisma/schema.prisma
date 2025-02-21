@@ -100,7 +100,7 @@ model Post {
   favoritedById   String?
   averageRating   Float?
   comments        Comment[]
-  author          User      @relation("WrittenPosts", fields: [authorId], references: [id], onDelete: SetNull)
+  author          User      @relation("WrittenPosts", fields: [authorId], references: [id], onDelete: Cascade)
   favoritedBy     User?     @relation("FavoritePosts", fields: [favoritedById], references: [id])
   ratings         Rating[]
   userId          String?
@@ -120,7 +120,7 @@ model Poll {
   authorId        String
   favoritedById   String?
   comments        Comment[]
-  author          User         @relation("WrittenPolls", fields: [authorId], references: [id], onDelete: SetNull)
+  author          User         @relation("WrittenPolls", fields: [authorId], references: [id], onDelete: Cascade)
   favoritedBy     User?        @relation("FavoritePolls", fields: [favoritedById], references: [id])
   options         PollOption[]
   userVotes       PollVote[]
