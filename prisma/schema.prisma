@@ -91,3 +91,9 @@ model Post {
   Session   Session? @relation(fields: [sessionId], references: [id])
   sessionId String?
 }
+
+model Board {
+  id     String  @id @default(uuid())
+  name   String
+  posts  Post[]  @relation("BoardPosts", fields: [id], references: [boardId])
+}
