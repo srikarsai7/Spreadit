@@ -23,7 +23,6 @@ model User {
   updatedAt     DateTime
   sessions      Session[]
   accounts      Account[]
-  posts         Post[]
 
   username String?
 
