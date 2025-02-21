@@ -20,8 +20,8 @@ model User {
   username        String?
   bio             String?
   location        String?
-  followersCount  Int                      @default(0)
-  followingCount  Int                      @default(0)
+  followersCount  Int?                     @default(0)
+  followingCount  Int?                     @default(0)
   badges          Badge[]
   blockedBy       BlockUser[]              @relation("Blocked")
   blocks          BlockUser[]              @relation("Blocker")
