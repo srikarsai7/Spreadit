@@ -1,9 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -14,18 +8,34 @@ datasource db {
 }
 
 model User {
-  id            String    @id
-  name          String
-  email         String
-  emailVerified Boolean
-  image         String?
-  createdAt     DateTime
-  updatedAt     DateTime
-  sessions      Session[]
-  accounts      Account[]
-
-  username String?
-  Post     Post[]
+  id              String                   @id
+  name            String
+  email           String
+  emailVerified   Boolean
+  image           String?
+  createdAt       DateTime
+  updatedAt       DateTime
+  sessions        Session[]
+  accounts        Account[]
+  username        String?
+  bio             String?
+  location        String?
+  followersCount  Int                      @default(0)
+  followingCount  Int                      @default(0)
+  badges          Badge[]
+  blockedBy       BlockUser[]              @relation("Blocked")
+  blocks          BlockUser[]              @relation("Blocker")
+  boards          Board[]
+  comments        Comment[]
+  wonCompetitions Competition[]            @relation("CompetitionWinner")
+  competitions    CompetitionParticipant[] @relation("Participant")
+  followers       UserFollow[]             @relation("Followers")
+  followings      UserFollow[]             @relation("Followings")
+  writtenPolls    Poll[]                   @relation("WrittenPolls")
+  favoritePolls   Poll[]                   @relation("FavoritePolls")
+  pollVotes       PollVote[]
+  writtenPosts    Post[]                   @relation("WrittenPosts")
+  favoritePosts   Post[]                   @relation("FavoritePosts")
 
   @@unique([email])
   @@unique([username])
@@ -35,16 +45,14 @@ model User {
 model Session {
   id        String   @id
   expiresAt DateTime
-  token     String
+  token     String   @unique
   createdAt DateTime
   updatedAt DateTime
   ipAddress String?
   userAgent String?
   userId    String
-  posts     Post[]
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@unique([token])
   @@map("session")
 }
 
@@ -53,7 +61,6 @@ model Account {
   accountId             String
   providerId            String
   userId                String
-  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   accessToken           String?
   refreshToken          String?
   idToken               String?
@@ -63,6 +70,7 @@ model Account {
   password              String?
   createdAt             DateTime
   updatedAt             DateTime
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("account")
 }
@@ -79,22 +87,165 @@ model Verification {
 }
 
 model Post {
-  id         String   @id @default(uuid())
-  user_id    String
-  title      String
-  image_url  String
-  caption    String?
-  created_at DateTime @default(now())
-  updated_at DateTime @updatedAt
-  boards     Board[]
+  id              Int       @id @default(autoincrement())
+  title           String
+  imageUrl        String
+  caption         String?
+  tags            String[]
+  location        String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  commentsEnabled Boolean   @default(true)
+  authorId        String
+  favoritedById   String?
+  averageRating   Float?
+  comments        Comment[]
+  author          User      @relation("WrittenPosts", fields: [authorId], references: [id], onDelete: SetNull)
+  favoritedBy     User?     @relation("FavoritePosts", fields: [favoritedById], references: [id])
+  ratings         Rating[]
+  userId          String?
 
-  user      User     @relation(fields: [user_id], references: [id])
-  Session   Session? @relation(fields: [sessionId], references: [id])
-  sessionId String?
+  @@map("post")
+}
+
+model Poll {
+  id              Int          @id @default(autoincrement())
+  question        String
+  imageUrl        String
+  caption         String?
+  tags            String[]
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  commentsEnabled Boolean      @default(true)
+  authorId        String
+  favoritedById   String?
+  comments        Comment[]
+  author          User         @relation("WrittenPolls", fields: [authorId], references: [id], onDelete: SetNull)
+  favoritedBy     User?        @relation("FavoritePolls", fields: [favoritedById], references: [id])
+  options         PollOption[]
+  userVotes       PollVote[]
+
+  @@map("poll")
+}
+
+model PollOption {
+  id         Int        @id @default(autoincrement())
+  optionText String
+  pollId     Int
+  poll       Poll       @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  votes      PollVote[]
+
+  @@map("pollOption")
+}
+
+model PollVote {
+  id           Int        @id @default(autoincrement())
+  userId       String
+  pollOptionId Int
+  pollId       Int
+  createdAt    DateTime   @default(now())
+  poll         Poll       @relation(fields: [pollId], references: [id])
+  pollOption   PollOption @relation(fields: [pollOptionId], references: [id])
+  user         User       @relation(fields: [userId], references: [id])
+
+  @@unique([userId, pollOptionId])
+  @@map("pollVote")
+}
+
+model Comment {
+  id        Int      @id @default(autoincrement())
+  authorId  String
+  postId    Int
+  pollId    Int
+  content   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  poll      Poll     @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@map("comment")
+}
+
+model Rating {
+  id        Int      @id @default(autoincrement())
+  raterId   Int
+  postId    Int
+  rating    Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  post      Post     @relation(fields: [postId], references: [id])
+
+  @@unique([raterId, postId])
+  @@map("rating")
+}
+
+model UserFollow {
+  id          Int      @id @default(autoincrement())
+  followerId  String
+  followingId String
+  createdAt   DateTime @default(now())
+  follower    User     @relation("Followers", fields: [followerId], references: [id], onDelete: Cascade)
+  following   User     @relation("Followings", fields: [followingId], references: [id], onDelete: Cascade)
+
+  @@map("follower")
+}
+
+model BlockUser {
+  id            Int      @id @default(autoincrement())
+  blockerId     String
+  blockedUserId String
+  createdAt     DateTime @default(now())
+  blockedUser   User     @relation("Blocked", fields: [blockedUserId], references: [id], onDelete: Cascade)
+  blocker       User     @relation("Blocker", fields: [blockerId], references: [id], onDelete: Cascade)
+
+  @@map("blockedUser")
 }
 
 model Board {
-  id     String  @id @default(uuid())
-  name   String
-  posts  Post[]
+  id        Int      @id @default(autoincrement())
+  userId    String
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id])
+
+  @@map("board")
+}
+
+model Badge {
+  id            Int         @id @default(autoincrement())
+  userId        String
+  competitionId Int         @unique
+  name          String
+  iconUrl       String
+  awardedAt     DateTime    @default(now())
+  competition   Competition @relation(fields: [competitionId], references: [id])
+  user          User        @relation(fields: [userId], references: [id])
+
+  @@map("badge")
+}
+
+model Competition {
+  id           Int                      @id @default(autoincrement())
+  title        String
+  description  String
+  startDate    DateTime
+  endDate      DateTime
+  winnerId     String?
+  badge        Badge?
+  winner       User?                    @relation("CompetitionWinner", fields: [winnerId], references: [id])
+  participants CompetitionParticipant[] @relation("CompetitionParticipants")
+
+  @@map("competition")
+}
+
+model CompetitionParticipant {
+  userId        String
+  competitionId Int
+  competition   Competition @relation("CompetitionParticipants", fields: [competitionId], references: [id])
+  user          User        @relation("Participant", fields: [userId], references: [id])
+
+  @@id([userId, competitionId])
+  @@map("competitionParticipant")
 }
