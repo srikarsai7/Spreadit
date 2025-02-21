@@ -7,6 +7,8 @@ const prisma = new PrismaClient();
 export async function POST(request: Request) {
   try {
     const { data: session } = await authClient.getSession({ fetchOptions: { headers: { cookie: request.headers.get('cookie') || '' } } });
+
+    console.log("Session:", session);
     
     if (!session) {
       return NextResponse.json(
@@ -35,6 +37,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json(post, { status: 201 });
   } catch (error) {
+    console.error("Error in POST handler:", error);
     return NextResponse.json(
       { message: "Internal Server Error" },
       { status: 500 }
