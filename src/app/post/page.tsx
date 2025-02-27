@@ -8,12 +8,42 @@ import { useSession } from "@/lib/auth-client";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
-
 const Textarea = ({ ...props }) => (
   <textarea
     className="w-full p-2 border rounded-md bg-black text-white"
     {...props}
   />
+);
+
+// Custom toggle button component
+const ToggleButton = ({ 
+  id, 
+  checked, 
+  onChange, 
+  disabled 
+}: { 
+  id: string; 
+  checked: boolean; 
+  onChange: (checked: boolean) => void; 
+  disabled?: boolean; 
+}) => (
+  <button
+    id={id}
+    type="button"
+    onClick={() => onChange(!checked)}
+    disabled={disabled}
+    className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 ${
+      checked ? 'bg-green-500' : 'bg-gray-300'
+    } ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
+    aria-pressed={checked}
+  >
+    <span className="sr-only">Toggle comments</span>
+    <span
+      className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+        checked ? 'translate-x-6' : 'translate-x-1'
+      }`}
+    />
+  </button>
 );
 
 interface SandwichPost {
@@ -23,7 +53,7 @@ interface SandwichPost {
   imageUrl: string;
   caption?: string;
   created_at: string;
-  rating?: number;
+  commentsEnabled: boolean;
 }
 
 const SandwichPostForm: React.FC = () => {
@@ -34,7 +64,7 @@ const SandwichPostForm: React.FC = () => {
   const [posts, setPosts] = useState<SandwichPost[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [rating, setRating] = useState(0);
+  const [commentsEnabled, setCommentsEnabled] = useState(true);
 
   const { data: session, isPending } = useSession();
 
@@ -80,6 +110,7 @@ const SandwichPostForm: React.FC = () => {
           title,
           imageUrl,
           caption,
+          commentsEnabled,
         }),
       });
   
@@ -94,6 +125,7 @@ const SandwichPostForm: React.FC = () => {
       setTitle("");
       setImageFile(null);
       setCaption("");
+      setCommentsEnabled(true);
     } catch (error) {
       setError(error instanceof Error ? error.message : "An error occurred while creating the post");
     } finally {
@@ -101,22 +133,29 @@ const SandwichPostForm: React.FC = () => {
     }
   };
 
-  const handleRatingChange = (postId: string, rating: number) => {
-    setRating(rating); 
-    
-    fetch(`/api/post/rate`, {
+  const toggleComments = (postId: string, enabled: boolean) => {
+    fetch(`/api/post/toggle-comments`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ postId, rating }),
-    }).then(response => {
-      if (!response.ok) {
-        throw new Error("Failed to submit rating");
-      }
-    }).catch(err => {
-      setError(err.message);
-    });
+      body: JSON.stringify({ postId, commentsEnabled: enabled }),
+    })
+      .then(response => {
+        if (!response.ok) {
+          throw new Error("Failed to toggle comments");
+        }
+        setPosts(prev => 
+          prev.map(post => 
+            post.id === postId 
+              ? { ...post, commentsEnabled: enabled } 
+              : post
+          )
+        );
+      })
+      .catch(err => {
+        setError(err.message);
+      });
   };
 
   return (
@@ -146,6 +185,22 @@ const SandwichPostForm: React.FC = () => {
         onChange={(e: { target: { value: React.SetStateAction<string>; }; }) => setCaption(e.target.value)}
         disabled={isLoading}
       />
+      
+      <div className="flex items-center space-x-2">
+        <ToggleButton
+          id="comments-toggle"
+          checked={commentsEnabled}
+          onChange={setCommentsEnabled}
+          disabled={isLoading}
+        />
+        <label 
+          htmlFor="comments-toggle" 
+          className="text-sm font-medium leading-none cursor-pointer"
+        >
+          {commentsEnabled ? "Comments enabled" : "Comments disabled"}
+        </label>
+      </div>
+      
       <Button 
         onClick={handlePost} 
         className="w-full"
@@ -167,18 +222,20 @@ const SandwichPostForm: React.FC = () => {
               {post.caption && (
                 <p className="mt-2 text-gray-600">{post.caption}</p>
               )}
-              {/* Rating section */}
-              <div className="mt-2">
-                <span className="text-sm">Rate this post:</span>
-                {[1, 2, 3, 4, 5].map((star) => (
-                  <Button
-                    key={star}
-                    onClick={() => handleRatingChange(post.id, star)}
-                    className={`mr-2 ${rating === star ? 'bg-yellow-500' : 'bg-gray-400'}`}
-                  >
-                    {star}
-                  </Button>
-                ))}
+              
+              {/* Comments Toggle Section */}
+              <div className="mt-2 flex items-center space-x-2">
+                <ToggleButton
+                  id={`comments-toggle-${post.id}`}
+                  checked={post.commentsEnabled}
+                  onChange={(enabled) => toggleComments(post.id, enabled)}
+                />
+                <label 
+                  htmlFor={`comments-toggle-${post.id}`}
+                  className="text-sm font-medium leading-none cursor-pointer"
+                >
+                  {post.commentsEnabled ? "Comments enabled" : "Comments disabled"}
+                </label>
               </div>
             </CardContent>
           </Card>

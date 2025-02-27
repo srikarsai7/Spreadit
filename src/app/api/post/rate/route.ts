@@ -33,7 +33,7 @@ export async function POST(request: Request) {
     const existingRating = await prisma.rating.findUnique({
       where: {
         raterId_postId: {
-          raterId: session.user.id,
+          raterId: Number(session.user.id),
           postId,
         },
       },

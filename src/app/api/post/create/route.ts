@@ -17,7 +17,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const { title, imageUrl, caption } = await request.json();
+    const { title, imageUrl, caption, commentsEnabled } = await request.json();
 
     if (!title || !imageUrl) {
       return NextResponse.json(
@@ -31,15 +31,17 @@ export async function POST(request: Request) {
         title,
         imageUrl,
         caption,
+        commentsEnabled,
         authorId: session.user.id,
       },
     });
 
+    console.log("Post created:", post);
+
     return NextResponse.json(post, { status: 201 });
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   } catch (error) {
     return NextResponse.json(
-      { message: "Internal Server Error" },
+      { message: JSON.stringify(error) },
       { status: 500 }
     );
   } finally {
