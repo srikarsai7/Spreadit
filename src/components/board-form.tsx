@@ -1,11 +1,15 @@
+"use client";
+
 import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 
+interface BoardFormProps {
+  boardName: string;
+}
 
-export default function BoardForm() {
-  const [boardName] = useState("Example Board");
+export default function BoardForm({ boardName }: BoardFormProps) {
   const [posts, setPosts] = useState([
     { id: 1, title: "Example sandwich 1", image: "https://via.placeholder.com/150" },
     { id: 2, title: "Example sandwich 2", image: "https://via.placeholder.com/150" },
