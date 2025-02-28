@@ -17,9 +17,9 @@ export async function POST(request: Request) {
       );
     }
 
-    const { title, image_url, caption } = await request.json();
+    const { title, imageUrl, caption, commentsEnabled } = await request.json();
 
-    if (!title || !image_url) {
+    if (!title || !imageUrl) {
       return NextResponse.json(
         { message: "Title and image URL are required" },
         { status: 400 }
@@ -29,16 +29,19 @@ export async function POST(request: Request) {
     const post = await prisma.post.create({
       data: {
         title,
-        image_url,
+        imageUrl,
         caption,
-        user_id: session.user.id,
+        commentsEnabled,
+        authorId: session.user.id,
       },
     });
+
+    console.log("Post created:", post);
 
     return NextResponse.json(post, { status: 201 });
   } catch (error) {
     return NextResponse.json(
-      { message: "Internal Server Error" },
+      { message: JSON.stringify(error) },
       { status: 500 }
     );
   } finally {

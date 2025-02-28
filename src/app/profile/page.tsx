@@ -1,13 +1,45 @@
-"use client";
-
 import { Button } from "@/components/ui/button";
-import { PlusCircle, Star } from "lucide-react";
+import { PlusCircle } from "lucide-react";
 import Image from "next/image";
-import { authClient } from "@/lib/auth-client";
+import { auth } from "@/lib/auth";
+import prisma from "@/lib/prisma";
+import { headers } from "next/headers";
+import { format } from "date-fns";
 
-export default function ProfilePage() {
-  const { data: session } = authClient.useSession();
-  const username = session?.user?.username || " ";
+export default async function ProfilePage() {
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
+  if (!session) {
+    return <div>Not authenticated</div>;
+  }
+
+  const user = await prisma.user.findUnique({
+    where: { id: session.user.id },
+    select: {
+      username: true,
+      image: true,
+      bio: true,
+      badges: {
+        select: {
+          iconUrl: true,
+          name: true,
+          awardedAt: true,
+        },
+        orderBy: {
+          awardedAt: "desc",
+        },
+      },
+    },
+  });
+
+  if (!user) {
+    return <div>Error getting user</div>; // TODO: Redirect to actual error page
+  }
+
+  const username = user.username || " ";
+  const pfpLink = user.image || "/placeholder.svg";
+  const bio = user.bio || "Bio not set.";
 
   return (
     <div className="min-h-screen bg-black">
@@ -20,7 +52,7 @@ export default function ProfilePage() {
           <div className="flex items-start justify-between">
             <div className="flex items-center gap-4">
               <Image
-                src="/placeholder.svg"
+                src={pfpLink}
                 alt="Profile picture"
                 width={100}
                 height={100}
@@ -42,27 +74,27 @@ export default function ProfilePage() {
 
           {/* Achievements */}
           <div className="space-y-2">
-            <div className="flex items-center gap-2 text-white">
-              <Star className="h-5 w-5 fill-yellow-400 text-yellow-400" />
-              <span className="font-medium">#1 in Overall Best Sandwich</span>
-              <span className="text-gray-400 text-sm">Jan 2025</span>
-            </div>
-            <div className="flex items-center gap-2 text-white">
-              <Star className="h-5 w-5 fill-yellow-400 text-yellow-400" />
-              <span className="font-medium">#4 in Best Grilled Cheese</span>
-              <span className="text-gray-400 text-sm">Feb 2025</span>
-            </div>
+            {user.badges.map((badge, index) => (
+              <div key={index} className="flex items-center gap-2 text-white">
+                <img
+                  src={badge.iconUrl}
+                  alt={badge.name}
+                  width={20}
+                  height={20}
+                  className="text-yellow-400"
+                />
+                <span className="font-medium">{badge.name}</span>
+                <span className="text-gray-400 text-sm">
+                  {format(new Date(badge.awardedAt), "MMM yyyy")}
+                </span>
+              </div>
+            ))}
           </div>
 
           {/* About Section */}
           <div className="space-y-4">
             <h2 className="text-xl font-semibold text-white">About</h2>
-            <p className="text-gray-300 leading-relaxed max-w-3xl">
-              Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nam eu
-              convallis velit, id eleifend magna. Integer tempus elit orci, id
-              accumsan felis faucibus sed. Suspendisse et pretium justo, et
-              posuere lacus. Curabitur ultrices luctus orci
-            </p>
+            <p className="text-gray-300 leading-relaxed max-w-3xl">{bio}</p>
           </div>
 
           {/* Image Grid */}
