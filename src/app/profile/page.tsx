@@ -23,7 +23,38 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { DialogFooter } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
+import PfpUploadButton from "@/components/pfp-upload-button";
+import { revalidatePath } from "next/cache";
+
+const banners = [
+  ["Sandwich (Red)", "/banners/red-sandwich-banner.png"],
+  ["Sandwich (Orange)", "/banners/orange-sandwich-banner.png"],
+  ["Burger (Red)", "/banners/red-burger-banner.png"],
+  ["Burger (Orange)", "/banners/orange-burger-banner.png"],
+  ["Mix (Orange)", "/banners/orange-mix-banner.png"],
+  ["Mix (Red)", "/banners/red-mix-banner.png"],
+];
+
+async function updateProfile(formData: FormData) {
+  "use server";
+
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
+
+  if (!session) return;
+
+  const bio = formData.get("bio") as string;
+  const banner = formData.get("banner") as string;
+  console.log(bio, banner);
+
+  await prisma.user.update({
+    where: { id: session.user.id },
+    data: { bio, banner },
+  });
+
+  revalidatePath("/profile");
+}
 
 export default async function ProfilePage() {
   const session = await auth.api.getSession({
@@ -39,6 +70,7 @@ export default async function ProfilePage() {
       username: true,
       image: true,
       bio: true,
+      banner: true,
       badges: {
         select: {
           iconUrl: true,
@@ -59,13 +91,24 @@ export default async function ProfilePage() {
   const username = user.username || " ";
   const pfpLink = user.image || "/placeholder.svg";
   const bio = user.bio || "Bio not set.";
+  const banner = user.banner;
+  const bannerName = banners.find(([, url]) => url === banner)?.[0];
+  console.log(bannerName);
 
   return (
     <div className="min-h-screen bg-black">
       {/* Banner */}
-      <div className="h-48 bg-[#2D88D8]" />
+      <div className="h-48 relative">
+        <Image
+          src={banner}
+          alt="Profile banner"
+          fill
+          quality={100}
+          className="object-cover"
+        />
+      </div>
 
-      <div className="max-w-6xl mx-auto px-4 -mt-20">
+      <div className="max-w-6xl mx-auto px-4 -mt-20 relative z-10">
         <div className="space-y-8">
           {/* Profile Header */}
           <div className="flex items-start justify-between">
@@ -91,83 +134,74 @@ export default async function ProfilePage() {
                 <Button>Edit Profile</Button>
               </DialogTrigger>
               <DialogContent>
-                <DialogHeader>
-                  <DialogTitle>Edit profile</DialogTitle>
-                </DialogHeader>
-                <div className="grid gap-4 py-4">
-                  <div className="grid gap-2">
-                    <Label htmlFor="picture-decoration">
-                      Profile Picture Decoration
-                    </Label>
-                    <Select>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select decoration" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="none">None</SelectItem>
-                        <SelectItem value="gold">Gold Border</SelectItem>
-                        <SelectItem value="rainbow">Rainbow Border</SelectItem>
-                        <SelectItem value="animated">
-                          Animated Border
-                        </SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  <div className="grid gap-2">
-                    <Label htmlFor="profile-picture">Profile Picture</Label>
-                    <div className="flex items-end gap-4">
-                      <div className="relative h-20 w-20">
-                        <Image
-                          src={pfpLink}
-                          alt="Profile preview"
-                          height="80"
-                          width="80"
-                          className="rounded-full object-cover"
-                        />
-                      </div>
-                      <div className="flex items-center gap-2 w-full">
-                        <Input
-                          id="profile-picture"
-                          type="file"
-                          accept="image/*"
-                          className="w-full"
-                        />
+                <form action={updateProfile}>
+                  <DialogHeader>
+                    <DialogTitle>Edit profile</DialogTitle>
+                  </DialogHeader>
+                  <div className="grid gap-6 py-6">
+                    <div className="grid gap-2">
+                      <Label htmlFor="profile-picture">Profile Picture</Label>
+                      <div className="flex items-end gap-4">
+                        <div className="flex items-center gap-2 w-full">
+                          <PfpUploadButton></PfpUploadButton>
+                        </div>
                       </div>
                     </div>
-                  </div>
 
-                  <div className="grid gap-2">
-                    <Label htmlFor="banner">Banner</Label>
-                    <Select>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select banner" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="default">Default Blue</SelectItem>
-                        <SelectItem value="gradient">Gradient Blue</SelectItem>
-                        <SelectItem value="dark">Dark Theme</SelectItem>
-                        <SelectItem value="custom">Custom Color</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
+                    <div className="grid gap-2">
+                      <Label htmlFor="picture-decoration">
+                        Profile Picture Decoration
+                      </Label>
+                      <Select defaultValue="none">
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select decoration" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="none">None</SelectItem>
+                          <SelectItem value="gold">Gold Border</SelectItem>
+                          <SelectItem value="rainbow">
+                            Rainbow Border
+                          </SelectItem>
+                          <SelectItem value="animated">
+                            Animated Border
+                          </SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="grid gap-2">
+                      <Label htmlFor="banner">Banner</Label>
+                      <Select name="banner" defaultValue={banner}>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select banner" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {banners.map(([name, url], index) => (
+                            <SelectItem key={index} value={url}>
+                              {name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
 
-                  <div className="grid gap-2">
-                    <Label htmlFor="bio">Bio</Label>
-                    <Textarea
-                      id="bio"
-                      placeholder="Tell us about yourself..."
-                      defaultValue={bio}
-                      className="resize-none"
-                    />
-                  </div>
+                    <div className="grid gap-2">
+                      <Label htmlFor="bio">Bio</Label>
+                      <Textarea
+                        id="bio"
+                        name="bio"
+                        placeholder="Tell us about yourself..."
+                        defaultValue={bio}
+                        className="resize-none"
+                      />
+                    </div>
 
-                  <DialogFooter>
-                    <DialogClose asChild>
-                      <Button type="submit">Save</Button>
-                    </DialogClose>
-                  </DialogFooter>
-                </div>
+                    <DialogFooter>
+                      <DialogClose asChild>
+                        <Button type="submit">Save</Button>
+                      </DialogClose>
+                    </DialogFooter>
+                  </div>
+                </form>
               </DialogContent>
             </Dialog>
           </div>
