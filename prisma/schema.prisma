@@ -13,6 +13,7 @@ model User {
   email           String
   emailVerified   Boolean
   image           String?
+  banner          String                   @default("/banners/red-sandwich-banner.png")
   createdAt       DateTime
   updatedAt       DateTime
   sessions        Session[]
@@ -87,7 +88,7 @@ model Verification {
 }
 
 model Post {
-  id              String       @id @default(uuid())
+  id              String    @id @default(uuid())
   title           String
   imageUrl        String
   caption         String?
@@ -109,7 +110,7 @@ model Post {
 }
 
 model Poll {
-  id              String          @id @default(uuid())
+  id              String       @id @default(uuid())
   question        String
   imageUrl        String
   caption         String?
@@ -129,7 +130,7 @@ model Poll {
 }
 
 model PollOption {
-  id         String        @id @default(uuid())
+  id         String     @id @default(uuid())
   optionText String
   pollId     String
   poll       Poll       @relation(fields: [pollId], references: [id], onDelete: Cascade)
@@ -139,7 +140,7 @@ model PollOption {
 }
 
 model PollVote {
-  id           String        @id @default(uuid())
+  id           String     @id @default(uuid())
   userId       String
   pollOptionId String
   pollId       String
@@ -153,7 +154,7 @@ model PollVote {
 }
 
 model Comment {
-  id        String      @id @default(uuid())
+  id        String   @id @default(uuid())
   authorId  String
   postId    String
   pollId    String
@@ -168,7 +169,7 @@ model Comment {
 }
 
 model Rating {
-  id        String      @id @default(uuid())
+  id        String   @id @default(uuid())
   raterId   String
   postId    String
   rating    Int
@@ -181,7 +182,7 @@ model Rating {
 }
 
 model UserFollow {
-  id          String      @id @default(uuid())
+  id          String   @id @default(uuid())
   followerId  String
   followingId String
   createdAt   DateTime @default(now())
@@ -192,7 +193,7 @@ model UserFollow {
 }
 
 model BlockUser {
-  id            String      @id @default(uuid())
+  id            String   @id @default(uuid())
   blockerId     String
   blockedUserId String
   createdAt     DateTime @default(now())
@@ -203,7 +204,7 @@ model BlockUser {
 }
 
 model Board {
-  id        String      @id @default(uuid())
+  id        String   @id @default(uuid())
   userId    String
   name      String
   createdAt DateTime @default(now())
@@ -214,9 +215,9 @@ model Board {
 }
 
 model Badge {
-  id            String         @id @default(uuid())
+  id            String      @id @default(uuid())
   userId        String
-  competitionId String         @unique
+  competitionId String      @unique
   name          String
   iconUrl       String
   awardedAt     DateTime    @default(now())
@@ -227,7 +228,7 @@ model Badge {
 }
 
 model Competition {
-  id           String                      @id @default(uuid())
+  id           String                   @id @default(uuid())
   title        String
   description  String
   startDate    DateTime
