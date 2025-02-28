@@ -5,6 +5,25 @@ import { auth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { headers } from "next/headers";
 import { format } from "date-fns";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogClose,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { DialogFooter } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 
 export default async function ProfilePage() {
   const session = await auth.api.getSession({
@@ -67,9 +86,90 @@ export default async function ProfilePage() {
                 </Button>
               </div>
             </div>
-            <Button className="bg-[#00A3FF] hover:bg-[#0088D8] text-white">
-              Edit Profile
-            </Button>
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button>Edit Profile</Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Edit profile</DialogTitle>
+                </DialogHeader>
+                <div className="grid gap-4 py-4">
+                  <div className="grid gap-2">
+                    <Label htmlFor="picture-decoration">
+                      Profile Picture Decoration
+                    </Label>
+                    <Select>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select decoration" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="none">None</SelectItem>
+                        <SelectItem value="gold">Gold Border</SelectItem>
+                        <SelectItem value="rainbow">Rainbow Border</SelectItem>
+                        <SelectItem value="animated">
+                          Animated Border
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="grid gap-2">
+                    <Label htmlFor="profile-picture">Profile Picture</Label>
+                    <div className="flex items-end gap-4">
+                      <div className="relative h-20 w-20">
+                        <Image
+                          src={pfpLink}
+                          alt="Profile preview"
+                          height="80"
+                          width="80"
+                          className="rounded-full object-cover"
+                        />
+                      </div>
+                      <div className="flex items-center gap-2 w-full">
+                        <Input
+                          id="profile-picture"
+                          type="file"
+                          accept="image/*"
+                          className="w-full"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="grid gap-2">
+                    <Label htmlFor="banner">Banner</Label>
+                    <Select>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select banner" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="default">Default Blue</SelectItem>
+                        <SelectItem value="gradient">Gradient Blue</SelectItem>
+                        <SelectItem value="dark">Dark Theme</SelectItem>
+                        <SelectItem value="custom">Custom Color</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="grid gap-2">
+                    <Label htmlFor="bio">Bio</Label>
+                    <Textarea
+                      id="bio"
+                      placeholder="Tell us about yourself..."
+                      defaultValue={bio}
+                      className="resize-none"
+                    />
+                  </div>
+
+                  <DialogFooter>
+                    <DialogClose asChild>
+                      <Button type="submit">Save</Button>
+                    </DialogClose>
+                  </DialogFooter>
+                </div>
+              </DialogContent>
+            </Dialog>
           </div>
 
           {/* Achievements */}
