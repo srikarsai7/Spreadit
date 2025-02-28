@@ -210,7 +210,7 @@ export default async function ProfilePage() {
           <div className="space-y-2">
             {user.badges.map((badge, index) => (
               <div key={index} className="flex items-center gap-2 text-white">
-                <img
+                <Image
                   src={badge.iconUrl}
                   alt={badge.name}
                   width={20}
