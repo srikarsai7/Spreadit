@@ -5,9 +5,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 
-
-export default function BoardForm() {
-  const [boardName] = useState("Example Board");
 interface BoardFormProps {
   boardName: string;
 }
