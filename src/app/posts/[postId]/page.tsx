@@ -17,9 +17,16 @@ export default async function PostPage({
   const post = await prisma.post.findUnique({
     where: { id: postId },
     select: {
+      title: true,
       imageUrl: true,
       caption: true,
       createdAt: true,
+      averageRating: true,
+      ratings: {
+        select: {
+          rating: true,
+        },
+      },
       author: {
         select: {
           username: true,
@@ -62,7 +69,7 @@ export default async function PostPage({
 
           {/* Post header */}
           <div className="px-4 pb-2 flex justify-between items-center">
-            <h2 className="text-xl font-bold">In n out</h2>
+            <h2 className="text-xl font-bold">{post.title}</h2>
             <div className="flex gap-2">
               <Button
                 variant="ghost"
@@ -86,14 +93,18 @@ export default async function PostPage({
           </div>
 
           {/* Caption */}
-          <div className="p-4 text-gray-400">Caption here...</div>
+          <div className="p-4 text-gray-400">{post.caption}</div>
 
           {/* Rating */}
           <div className="px-4 pb-2 flex justify-between items-center">
             <div className="flex items-center gap-2">
               <span className="text-yellow-400">★</span>
-              <span className="text-xl font-bold">4.2</span>
-              <span className="text-gray-400 text-sm">102 total ratings</span>
+              <span className="text-xl font-bold">
+                {post.averageRating || "N/A"}
+              </span>
+              <span className="text-gray-400 text-sm">
+                {post.ratings.length} total ratings
+              </span>
             </div>
             <Button variant="ghost" size="icon" className="text-white">
               <Bookmark className="h-5 w-5" />

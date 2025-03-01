@@ -83,6 +83,25 @@ async function main() {
       },
     ],
   });
+
+  await prisma.post.createMany({
+    data: [
+      {
+        authorId: user.id,
+        title: "Burger 😋",
+        caption: "In-N-Out yummy",
+        imageUrl:
+          "https://o5h2p3zgqq.ufs.sh/f/4MFOpbnD35pLuPfPEUi9k7NKS9CJhAXPF3jerdngYRBs6v4O",
+      },
+      {
+        authorId: user.id,
+        title: "Wow.",
+        caption: "Grilled cheese.",
+        imageUrl:
+          "https://o5h2p3zgqq.ufs.sh/f/4MFOpbnD35pLlbNQHVjiLYCDJHSPupAO0TX6rKdl59MesxkW",
+      },
+    ],
+  });
 }
 
 main()

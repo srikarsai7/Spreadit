@@ -25,6 +25,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { DialogFooter } from "@/components/ui/dialog";
 import PfpUploadButton from "@/components/pfp-upload-button";
 import { revalidatePath } from "next/cache";
+import PostGrid from "@/components/post-grid";
 
 const banners = [
   ["Sandwich (Red)", "/banners/red-sandwich-banner.png"],
@@ -46,7 +47,6 @@ async function updateProfile(formData: FormData) {
 
   const bio = formData.get("bio") as string;
   const banner = formData.get("banner") as string;
-  console.log(bio, banner);
 
   await prisma.user.update({
     where: { id: session.user.id },
@@ -56,7 +56,13 @@ async function updateProfile(formData: FormData) {
   revalidatePath("/profile");
 }
 
-export default async function ProfilePage() {
+export default async function ProfilePage({
+  params,
+}: {
+  params: { username: string };
+}) {
+  const { username } = await params;
+
   const session = await auth.api.getSession({
     headers: await headers(),
   });
@@ -65,12 +71,13 @@ export default async function ProfilePage() {
   }
 
   const user = await prisma.user.findUnique({
-    where: { id: session.user.id },
+    where: { username: username },
     select: {
       username: true,
       image: true,
       bio: true,
       banner: true,
+      writtenPosts: true,
       badges: {
         select: {
           iconUrl: true,
@@ -88,7 +95,6 @@ export default async function ProfilePage() {
     return <div>Error getting user</div>; // TODO: Redirect to actual error page
   }
 
-  const username = user.username || " ";
   const pfpLink = user.image || "/placeholder.svg";
   const bio = user.bio || "Bio not set.";
   const banner = user.banner;
@@ -232,19 +238,11 @@ export default async function ProfilePage() {
           </div>
 
           {/* Image Grid */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {[...Array(8)].map((_, i) => (
-              <div key={i} className="aspect-square">
-                <Image
-                  src="/placeholder.svg"
-                  alt={`Grid image ${i + 1}`}
-                  width={300}
-                  height={300}
-                  className="rounded-lg object-cover w-full h-full"
-                />
-              </div>
-            ))}
-          </div>
+          {user.writtenPosts.length > 0 ? (
+            <PostGrid posts={user.writtenPosts} />
+          ) : (
+            <div className="text-white text-center">No posts yet</div>
+          )}
         </div>
       </div>
     </div>

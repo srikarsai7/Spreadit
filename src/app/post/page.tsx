@@ -126,6 +126,7 @@ const SandwichPostForm: React.FC = () => {
       setImageFile(null);
       setCaption("");
       setCommentsEnabled(true);
+      router.push(`/posts/${createdPost.id}`);
     } catch (error) {
       setError(
         error instanceof Error
