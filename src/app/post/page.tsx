@@ -16,16 +16,16 @@ const Textarea = ({ ...props }) => (
 );
 
 // Custom toggle button component
-const ToggleButton = ({ 
-  id, 
-  checked, 
-  onChange, 
-  disabled 
-}: { 
-  id: string; 
-  checked: boolean; 
-  onChange: (checked: boolean) => void; 
-  disabled?: boolean; 
+const ToggleButton = ({
+  id,
+  checked,
+  onChange,
+  disabled,
+}: {
+  id: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  disabled?: boolean;
 }) => (
   <button
     id={id}
@@ -33,14 +33,14 @@ const ToggleButton = ({
     onClick={() => onChange(!checked)}
     disabled={disabled}
     className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 ${
-      checked ? 'bg-green-500' : 'bg-gray-300'
-    } ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
+      checked ? "bg-green-500" : "bg-gray-300"
+    } ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
     aria-pressed={checked}
   >
     <span className="sr-only">Toggle comments</span>
     <span
       className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-        checked ? 'translate-x-6' : 'translate-x-1'
+        checked ? "translate-x-6" : "translate-x-1"
       }`}
     />
   </button>
@@ -96,13 +96,13 @@ const SandwichPostForm: React.FC = () => {
 
     setIsLoading(true);
     setError(null);
-  
+
     try {
-      const imageUrl = URL.createObjectURL(imageFile);
-  
+      const imageUrl = await base64EncodeImage(imageFile);
+
       const response = await fetch("/api/post/create", {
         method: "POST",
-        credentials: 'include',
+        credentials: "include",
         headers: {
           "Content-Type": "application/json",
         },
@@ -113,21 +113,25 @@ const SandwichPostForm: React.FC = () => {
           commentsEnabled,
         }),
       });
-  
+
       if (!response.ok) {
         const errorResponse = await response.json();
         throw new Error(errorResponse.message || "Failed to create post");
       }
-  
+
       const createdPost = await response.json();
-      setPosts(prev => [createdPost, ...prev]);
-      
+      setPosts((prev) => [createdPost, ...prev]);
+
       setTitle("");
       setImageFile(null);
       setCaption("");
       setCommentsEnabled(true);
     } catch (error) {
-      setError(error instanceof Error ? error.message : "An error occurred while creating the post");
+      setError(
+        error instanceof Error
+          ? error.message
+          : "An error occurred while creating the post"
+      );
     } finally {
       setIsLoading(false);
     }
@@ -141,19 +145,17 @@ const SandwichPostForm: React.FC = () => {
       },
       body: JSON.stringify({ postId, commentsEnabled: enabled }),
     })
-      .then(response => {
+      .then((response) => {
         if (!response.ok) {
           throw new Error("Failed to toggle comments");
         }
-        setPosts(prev => 
-          prev.map(post => 
-            post.id === postId 
-              ? { ...post, commentsEnabled: enabled } 
-              : post
+        setPosts((prev) =>
+          prev.map((post) =>
+            post.id === postId ? { ...post, commentsEnabled: enabled } : post
           )
         );
       })
-      .catch(err => {
+      .catch((err) => {
         setError(err.message);
       });
   };
@@ -182,10 +184,12 @@ const SandwichPostForm: React.FC = () => {
       <Textarea
         placeholder="Caption (optional)"
         value={caption}
-        onChange={(e: { target: { value: React.SetStateAction<string>; }; }) => setCaption(e.target.value)}
+        onChange={(e: { target: { value: React.SetStateAction<string> } }) =>
+          setCaption(e.target.value)
+        }
         disabled={isLoading}
       />
-      
+
       <div className="flex items-center space-x-2">
         <ToggleButton
           id="comments-toggle"
@@ -193,19 +197,15 @@ const SandwichPostForm: React.FC = () => {
           onChange={setCommentsEnabled}
           disabled={isLoading}
         />
-        <label 
-          htmlFor="comments-toggle" 
+        <label
+          htmlFor="comments-toggle"
           className="text-sm font-medium leading-none cursor-pointer"
         >
           {commentsEnabled ? "Comments enabled" : "Comments disabled"}
         </label>
       </div>
-      
-      <Button 
-        onClick={handlePost} 
-        className="w-full"
-        disabled={isLoading}
-      >
+
+      <Button onClick={handlePost} className="w-full" disabled={isLoading}>
         {isLoading ? "Posting..." : "Post"}
       </Button>
 
@@ -222,7 +222,7 @@ const SandwichPostForm: React.FC = () => {
               {post.caption && (
                 <p className="mt-2 text-gray-600">{post.caption}</p>
               )}
-              
+
               {/* Comments Toggle Section */}
               <div className="mt-2 flex items-center space-x-2">
                 <ToggleButton
@@ -230,11 +230,13 @@ const SandwichPostForm: React.FC = () => {
                   checked={post.commentsEnabled}
                   onChange={(enabled) => toggleComments(post.id, enabled)}
                 />
-                <label 
+                <label
                   htmlFor={`comments-toggle-${post.id}`}
                   className="text-sm font-medium leading-none cursor-pointer"
                 >
-                  {post.commentsEnabled ? "Comments enabled" : "Comments disabled"}
+                  {post.commentsEnabled
+                    ? "Comments enabled"
+                    : "Comments disabled"}
                 </label>
               </div>
             </CardContent>
@@ -244,5 +246,20 @@ const SandwichPostForm: React.FC = () => {
     </div>
   );
 };
+
+async function base64EncodeImage(imageFile: File | null) {
+  if (!imageFile) return "";
+
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      resolve(reader.result);
+    };
+    reader.onerror = (error) => {
+      reject(error);
+    };
+    reader.readAsDataURL(imageFile);
+  });
+}
 
 export default SandwichPostForm;
