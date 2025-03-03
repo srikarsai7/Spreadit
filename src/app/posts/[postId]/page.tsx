@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { MoreVertical, Bookmark } from "lucide-react";
 import StarRating from "@/components/star-rating";
+import Navbar from "@/components/navbar";
 
 export default async function PostPage({
   params,
@@ -42,6 +43,7 @@ export default async function PostPage({
 
   return (
     <div className="pt-20 flex justify-center min-h-screen bg-black">
+      <Navbar />
       <div className="w-full max-w-md mx-auto">
         {/* Post container */}
         <Card className="bg-zinc-900 text-white rounded-xl overflow-hidden">

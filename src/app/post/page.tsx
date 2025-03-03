@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useSession } from "@/lib/auth-client";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
+import Navbar from "@/components/navbar";
 
 const Textarea = ({ ...props }) => (
   <textarea
@@ -163,6 +164,7 @@ const SandwichPostForm: React.FC = () => {
 
   return (
     <div className="max-w-lg mx-auto p-4 space-y-4">
+      <Navbar />
       <h2 className="text-xl font-bold">Post a Sandwich</h2>
       {error && (
         <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">

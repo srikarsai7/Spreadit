@@ -26,6 +26,7 @@ import { DialogFooter } from "@/components/ui/dialog";
 import PfpUploadButton from "@/components/pfp-upload-button";
 import { revalidatePath } from "next/cache";
 import PostGrid from "@/components/post-grid";
+import Navbar from "@/components/navbar";
 
 const banners = [
   ["Sandwich (Red)", "/banners/red-sandwich-banner.png"],
@@ -103,6 +104,7 @@ export default async function ProfilePage({
 
   return (
     <div className="min-h-screen bg-black">
+      <Navbar />
       {/* Banner */}
       <div className="h-48 relative">
         <Image

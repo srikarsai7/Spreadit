@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import BoardsForm from "@/components/boards-form";
+import Navbar from "@/components/navbar";
 
 export default function BoardsPage() {
   const [boards, setBoards] = useState([
@@ -18,6 +19,7 @@ export default function BoardsPage() {
 
   return (
     <div className="flex flex-col items-center p-6 w-full min-h-screen">
+      <Navbar />
       <h1 className="text-3xl font-bold mb-6">Boards</h1>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 w-full max-w-6xl">
