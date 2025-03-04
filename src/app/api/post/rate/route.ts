@@ -9,7 +9,7 @@ export async function POST(request: Request) {
     const { data: session } = await authClient.getSession({
       fetchOptions: {
         headers: {
-          cookie: request.headers.get('cookie') || '',
+          cookie: request.headers.get("cookie") || "",
         },
       },
     });
@@ -25,7 +25,9 @@ export async function POST(request: Request) {
 
     if (!postId || !rating || rating < 1 || rating > 5) {
       return NextResponse.json(
-        { message: "Please provide a valid postId and a rating between 1 and 5" },
+        {
+          message: "Please provide a valid postId and a rating between 1 and 5",
+        },
         { status: 400 }
       );
     }
@@ -33,7 +35,7 @@ export async function POST(request: Request) {
     const existingRating = await prisma.rating.findUnique({
       where: {
         raterId_postId: {
-          raterId: Number(session.user.id),
+          raterId: session.user.id,
           postId,
         },
       },

@@ -138,81 +138,84 @@ export default async function ProfilePage({
                   </Button>
                 </div>
               </div>
-              <Dialog>
-                <DialogTrigger asChild>
-                  <Button>Edit Profile</Button>
-                </DialogTrigger>
-                <DialogContent>
-                  <form action={updateProfile}>
-                    <DialogHeader>
-                      <DialogTitle>Edit profile</DialogTitle>
-                    </DialogHeader>
-                    <div className="grid gap-6 py-6">
-                      <div className="grid gap-2">
-                        <Label htmlFor="profile-picture">Profile Picture</Label>
-                        <div className="flex items-end gap-4">
-                          <div className="flex items-center gap-2 w-full">
-                            <PfpUploadButton></PfpUploadButton>
+              {session.user.username === username && (
+                <Dialog>
+                  <DialogTrigger asChild>
+                    <Button>Edit Profile</Button>
+                  </DialogTrigger>
+                  <DialogContent>
+                    <form action={updateProfile}>
+                      <DialogHeader>
+                        <DialogTitle>Edit profile</DialogTitle>
+                      </DialogHeader>
+                      <div className="grid gap-6 py-6">
+                        <div className="grid gap-2">
+                          <Label htmlFor="profile-picture">
+                            Profile Picture
+                          </Label>
+                          <div className="flex items-end gap-4">
+                            <div className="flex items-center gap-2 w-full">
+                              <PfpUploadButton></PfpUploadButton>
+                            </div>
                           </div>
                         </div>
-                      </div>
 
-                      <div className="grid gap-2">
-                        <Label htmlFor="picture-decoration">
-                          Profile Picture Decoration
-                        </Label>
-                        <Select defaultValue="none">
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select decoration" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="none">None</SelectItem>
-                            <SelectItem value="gold">Gold Border</SelectItem>
-                            <SelectItem value="rainbow">
-                              Rainbow Border
-                            </SelectItem>
-                            <SelectItem value="animated">
-                              Animated Border
-                            </SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      <div className="grid gap-2">
-                        <Label htmlFor="banner">Banner</Label>
-                        <Select name="banner" defaultValue={banner}>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select banner" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {banners.map(([name, url], index) => (
-                              <SelectItem key={index} value={url}>
-                                {name}
+                        <div className="grid gap-2">
+                          <Label htmlFor="picture-decoration">
+                            Profile Picture Decoration (WIP)
+                          </Label>
+                          <Select defaultValue="none">
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select decoration" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="none">None</SelectItem>
+                              <SelectItem value="gold">Gold Border</SelectItem>
+                              <SelectItem value="rainbow">
+                                Rainbow Border
                               </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
+                              <SelectItem value="animated">
+                                Animated Border
+                              </SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div className="grid gap-2">
+                          <Label htmlFor="banner">Banner</Label>
+                          <Select name="banner" defaultValue={banner}>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select banner" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {banners.map(([name, url], index) => (
+                                <SelectItem key={index} value={url}>
+                                  {name}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
 
-                      <div className="grid gap-2">
-                        <Label htmlFor="bio">Bio</Label>
-                        <Textarea
-                          id="bio"
-                          name="bio"
-                          placeholder="Tell us about yourself..."
-                          defaultValue={bio}
-                          className="resize-none"
-                        />
+                        <div className="grid gap-2">
+                          <Label htmlFor="bio">Bio</Label>
+                          <Textarea
+                            id="bio"
+                            name="bio"
+                            placeholder="Tell us about yourself..."
+                            defaultValue={bio}
+                            className="resize-none"
+                          />
+                        </div>
+                        <DialogFooter>
+                          <DialogClose asChild>
+                            <Button type="submit">Save</Button>
+                          </DialogClose>
+                        </DialogFooter>
                       </div>
-
-                      <DialogFooter>
-                        <DialogClose asChild>
-                          <Button type="submit">Save</Button>
-                        </DialogClose>
-                      </DialogFooter>
-                    </div>
-                  </form>
-                </DialogContent>
-              </Dialog>
+                    </form>
+                  </DialogContent>
+                </Dialog>
+              )}
             </div>
 
             {/* Achievements */}

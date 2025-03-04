@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useSession } from "@/lib/auth-client";
@@ -212,41 +211,6 @@ const SandwichPostForm: React.FC = () => {
         <Button onClick={handlePost} className="w-full" disabled={isLoading}>
           {isLoading ? "Posting..." : "Post"}
         </Button>
-
-        <div className="space-y-4 mt-4">
-          {posts.map((post) => (
-            <Card key={post.id}>
-              <CardContent className="p-4">
-                <h3 className="text-lg font-semibold">{post.title}</h3>
-                <img
-                  src={post.imageUrl}
-                  alt={post.title}
-                  className="w-full max-h-96 object-contain rounded-lg mt-2"
-                />
-                {post.caption && (
-                  <p className="mt-2 text-gray-600">{post.caption}</p>
-                )}
-
-                {/* Comments Toggle Section */}
-                <div className="mt-2 flex items-center space-x-2">
-                  <ToggleButton
-                    id={`comments-toggle-${post.id}`}
-                    checked={post.commentsEnabled}
-                    onChange={(enabled) => toggleComments(post.id, enabled)}
-                  />
-                  <label
-                    htmlFor={`comments-toggle-${post.id}`}
-                    className="text-sm font-medium leading-none cursor-pointer"
-                  >
-                    {post.commentsEnabled
-                      ? "Comments enabled"
-                      : "Comments disabled"}
-                  </label>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
       </div>
     </>
   );

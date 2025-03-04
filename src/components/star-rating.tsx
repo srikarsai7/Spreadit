@@ -2,9 +2,39 @@
 
 import React from "react";
 
-export default function StarRating() {
-  const [rating, setRating] = React.useState(0);
+export default function StarRating({
+  postId,
+  existingRating,
+}: {
+  postId: string;
+  existingRating: number;
+}) {
+  const [rating, setRating] = React.useState(existingRating);
   const [hover, setHover] = React.useState(0);
+
+  const handleClick = (star: number) => async () => {
+    setRating(star);
+
+    const response = await fetch("/api/post/rate", {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        postId: postId,
+        rating: star,
+      }),
+    });
+
+    if (!response.ok) {
+      const errorResponse = await response.json();
+      throw new Error(
+        errorResponse.message || "Failed to rate post: " + postId
+      );
+    }
+    window.location.reload();
+  };
 
   return (
     <div className="flex">
@@ -12,7 +42,7 @@ export default function StarRating() {
         <button
           key={star}
           className="text-2xl focus:outline-none"
-          onClick={() => setRating(star)}
+          onClick={handleClick(star)}
           onMouseEnter={() => setHover(star)}
           onMouseLeave={() => setHover(0)}
         >
