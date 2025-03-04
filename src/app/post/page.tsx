@@ -163,90 +163,92 @@ const SandwichPostForm: React.FC = () => {
   };
 
   return (
-    <div className="max-w-lg mx-auto p-4 space-y-4">
+    <>
       <Navbar />
-      <h2 className="text-xl font-bold">Post a Sandwich</h2>
-      {error && (
-        <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
-          {error}
-        </div>
-      )}
-      <Input
-        placeholder="Title"
-        value={title}
-        onChange={(e) => setTitle(e.target.value)}
-        disabled={isLoading}
-      />
-      <input
-        type="file"
-        accept="image/*"
-        onChange={handleFileChange}
-        className="w-full p-2 border rounded-md"
-        disabled={isLoading}
-      />
-      <Textarea
-        placeholder="Caption (optional)"
-        value={caption}
-        onChange={(e: { target: { value: React.SetStateAction<string> } }) =>
-          setCaption(e.target.value)
-        }
-        disabled={isLoading}
-      />
-
-      <div className="flex items-center space-x-2">
-        <ToggleButton
-          id="comments-toggle"
-          checked={commentsEnabled}
-          onChange={setCommentsEnabled}
+      <div className="max-w-lg mx-auto p-4 space-y-4">
+        <h2 className="text-xl font-bold">Post a Sandwich</h2>
+        {error && (
+          <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
+            {error}
+          </div>
+        )}
+        <Input
+          placeholder="Title"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
           disabled={isLoading}
         />
-        <label
-          htmlFor="comments-toggle"
-          className="text-sm font-medium leading-none cursor-pointer"
-        >
-          {commentsEnabled ? "Comments enabled" : "Comments disabled"}
-        </label>
-      </div>
+        <input
+          type="file"
+          accept="image/*"
+          onChange={handleFileChange}
+          className="w-full p-2 border rounded-md"
+          disabled={isLoading}
+        />
+        <Textarea
+          placeholder="Caption (optional)"
+          value={caption}
+          onChange={(e: { target: { value: React.SetStateAction<string> } }) =>
+            setCaption(e.target.value)
+          }
+          disabled={isLoading}
+        />
 
-      <Button onClick={handlePost} className="w-full" disabled={isLoading}>
-        {isLoading ? "Posting..." : "Post"}
-      </Button>
+        <div className="flex items-center space-x-2">
+          <ToggleButton
+            id="comments-toggle"
+            checked={commentsEnabled}
+            onChange={setCommentsEnabled}
+            disabled={isLoading}
+          />
+          <label
+            htmlFor="comments-toggle"
+            className="text-sm font-medium leading-none cursor-pointer"
+          >
+            {commentsEnabled ? "Comments enabled" : "Comments disabled"}
+          </label>
+        </div>
 
-      <div className="space-y-4 mt-4">
-        {posts.map((post) => (
-          <Card key={post.id}>
-            <CardContent className="p-4">
-              <h3 className="text-lg font-semibold">{post.title}</h3>
-              <img
-                src={post.imageUrl}
-                alt={post.title}
-                className="w-full max-h-96 object-contain rounded-lg mt-2"
-              />
-              {post.caption && (
-                <p className="mt-2 text-gray-600">{post.caption}</p>
-              )}
+        <Button onClick={handlePost} className="w-full" disabled={isLoading}>
+          {isLoading ? "Posting..." : "Post"}
+        </Button>
 
-              {/* Comments Toggle Section */}
-              <div className="mt-2 flex items-center space-x-2">
-                <ToggleButton
-                  id={`comments-toggle-${post.id}`}
-                  checked={post.commentsEnabled}
-                  onChange={(enabled) => toggleComments(post.id, enabled)}
+        <div className="space-y-4 mt-4">
+          {posts.map((post) => (
+            <Card key={post.id}>
+              <CardContent className="p-4">
+                <h3 className="text-lg font-semibold">{post.title}</h3>
+                <img
+                  src={post.imageUrl}
+                  alt={post.title}
+                  className="w-full max-h-96 object-contain rounded-lg mt-2"
                 />
-                <label
-                  htmlFor={`comments-toggle-${post.id}`}
-                  className="text-sm font-medium leading-none cursor-pointer"
-                >
-                  {post.commentsEnabled
-                    ? "Comments enabled"
-                    : "Comments disabled"}
-                </label>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
+                {post.caption && (
+                  <p className="mt-2 text-gray-600">{post.caption}</p>
+                )}
+
+                {/* Comments Toggle Section */}
+                <div className="mt-2 flex items-center space-x-2">
+                  <ToggleButton
+                    id={`comments-toggle-${post.id}`}
+                    checked={post.commentsEnabled}
+                    onChange={(enabled) => toggleComments(post.id, enabled)}
+                  />
+                  <label
+                    htmlFor={`comments-toggle-${post.id}`}
+                    className="text-sm font-medium leading-none cursor-pointer"
+                  >
+                    {post.commentsEnabled
+                      ? "Comments enabled"
+                      : "Comments disabled"}
+                  </label>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
       </div>
-    </div>
+    </>
   );
 };
 
