@@ -122,7 +122,6 @@ CREATE TABLE "comment" (
     "id" TEXT NOT NULL,
     "authorId" TEXT NOT NULL,
     "postId" TEXT NOT NULL,
-    "pollId" TEXT NOT NULL,
     "content" TEXT NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
@@ -205,6 +204,14 @@ CREATE TABLE "competitionParticipant" (
     CONSTRAINT "competitionParticipant_pkey" PRIMARY KEY ("userId","competitionId")
 );
 
+-- CreateTable
+CREATE TABLE "_BoardToPost" (
+    "A" TEXT NOT NULL,
+    "B" TEXT NOT NULL,
+
+    CONSTRAINT "_BoardToPost_AB_pkey" PRIMARY KEY ("A","B")
+);
+
 -- CreateIndex
 CREATE UNIQUE INDEX "user_email_key" ON "user"("email");
 
@@ -222,6 +229,9 @@ CREATE UNIQUE INDEX "rating_raterId_postId_key" ON "rating"("raterId", "postId")
 
 -- CreateIndex
 CREATE UNIQUE INDEX "badge_competitionId_key" ON "badge"("competitionId");
+
+-- CreateIndex
+CREATE INDEX "_BoardToPost_B_index" ON "_BoardToPost"("B");
 
 -- AddForeignKey
 ALTER TABLE "session" ADD CONSTRAINT "session_userId_fkey" FOREIGN KEY ("userId") REFERENCES "user"("id") ON DELETE CASCADE ON UPDATE CASCADE;
@@ -255,9 +265,6 @@ ALTER TABLE "pollVote" ADD CONSTRAINT "pollVote_userId_fkey" FOREIGN KEY ("userI
 
 -- AddForeignKey
 ALTER TABLE "comment" ADD CONSTRAINT "comment_authorId_fkey" FOREIGN KEY ("authorId") REFERENCES "user"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "comment" ADD CONSTRAINT "comment_pollId_fkey" FOREIGN KEY ("pollId") REFERENCES "poll"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "comment" ADD CONSTRAINT "comment_postId_fkey" FOREIGN KEY ("postId") REFERENCES "post"("id") ON DELETE CASCADE ON UPDATE CASCADE;
@@ -294,3 +301,9 @@ ALTER TABLE "competitionParticipant" ADD CONSTRAINT "competitionParticipant_comp
 
 -- AddForeignKey
 ALTER TABLE "competitionParticipant" ADD CONSTRAINT "competitionParticipant_userId_fkey" FOREIGN KEY ("userId") REFERENCES "user"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "_BoardToPost" ADD CONSTRAINT "_BoardToPost_A_fkey" FOREIGN KEY ("A") REFERENCES "board"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "_BoardToPost" ADD CONSTRAINT "_BoardToPost_B_fkey" FOREIGN KEY ("B") REFERENCES "post"("id") ON DELETE CASCADE ON UPDATE CASCADE;
