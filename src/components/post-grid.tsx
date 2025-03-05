@@ -1,10 +1,14 @@
-import { Star } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { Post } from "@prisma/client";
+import { getAverageRating } from "@/lib/utils";
+
+interface PostWithRatings extends Post {
+  ratings: { rating: number }[];
+}
 
 interface PostGridProps {
-  posts: Post[];
+  posts: PostWithRatings[];
 }
 
 export default function PostGrid({ posts }: PostGridProps) {
@@ -27,8 +31,8 @@ export default function PostGrid({ posts }: PostGridProps) {
             <div className="text-white text-center mt2">
               <p className="font-semibold">{post.title}</p>
               <p className="flex items-center justify-center gap-1">
-                <Star className="w-4 h-4 text-yellow-400" />{" "}
-                {post.averageRating || "N/A"}
+                <span className="text-yellow-400">★</span>
+                {getAverageRating(post.ratings.map((r) => r.rating))}
               </p>
             </div>
           </div>

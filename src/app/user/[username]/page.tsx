@@ -78,7 +78,15 @@ export default async function ProfilePage({
       image: true,
       bio: true,
       banner: true,
-      writtenPosts: true,
+      writtenPosts: {
+        include: {
+          ratings: {
+            select: {
+              rating: true,
+            },
+          },
+        },
+      },
       badges: {
         select: {
           iconUrl: true,

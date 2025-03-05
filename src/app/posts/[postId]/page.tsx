@@ -19,10 +19,10 @@ import {
 } from "@/components/ui/dialog";
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
-import { Rating } from "@prisma/client";
 import React from "react";
 import SaveButton from "@/components/save-button";
 import CommentBox from "@/components/comment-box";
+import { getAverageRating } from "@/lib/utils";
 
 function AuthorInfo({
   image,
@@ -103,7 +103,11 @@ export default async function PostPage({
       caption: true,
       createdAt: true,
       averageRating: true,
-      ratings: true,
+      ratings: {
+        select: {
+          rating: true,
+        },
+      },
       comments: {
         select: {
           id: true,
@@ -244,7 +248,7 @@ export default async function PostPage({
               <div className="flex items-center gap-2">
                 <span className="text-yellow-400">★</span>
                 <span className="text-xl font-bold">
-                  {getAverageRating(post.ratings)}
+                  {getAverageRating(post.ratings.map((r) => r.rating))}
                 </span>
                 <span className="text-gray-400 text-sm">
                   {post.ratings.length} total ratings
@@ -293,12 +297,4 @@ export default async function PostPage({
       </div>
     </>
   );
-}
-
-function getAverageRating(ratings: Rating[]) {
-  if (ratings.length === 0) return "N/A";
-
-  const sum = ratings.reduce((acc, rating) => acc + rating.rating, 0);
-  const average = sum / ratings.length;
-  return average.toFixed(1);
 }
