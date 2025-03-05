@@ -18,6 +18,13 @@ export default function LoginForm() {
   const [rememberMe, setRememberMe] = useState(false);
   const router = useRouter();
 
+  const handleSignIn = async () => {
+    const response = await signIn.username({ username, password });
+    if (response.error == null) {
+      router.push("/");
+    }
+  };
+
   return (
     <Card className="max-w-md">
       <CardHeader>
@@ -51,6 +58,11 @@ export default function LoginForm() {
               autoComplete="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  handleSignIn();
+                }
+              }}
             />
           </div>
 
@@ -63,17 +75,11 @@ export default function LoginForm() {
             />
             <Label htmlFor="remember">Remember me</Label>
           </div>
-
           <Button
             type="submit"
             className="w-full"
             disabled={loading}
-            onClick={async () => {
-              const response = await signIn.username({ username, password });
-              if (response.error == null) {
-                router.push("/");
-              }
-            }}
+            onClick={handleSignIn}
           >
             {loading ? <Loader2 size={16} className="animate-spin" /> : "Login"}
           </Button>
