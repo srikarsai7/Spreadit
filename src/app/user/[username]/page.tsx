@@ -107,8 +107,6 @@ export default async function ProfilePage({
   const pfpLink = user.image || "/placeholder.svg";
   const bio = user.bio || "Bio not set.";
   const banner = user.banner;
-  const bannerName = banners.find(([, url]) => url === banner)?.[0];
-  console.log(bannerName);
 
   return (
     <>

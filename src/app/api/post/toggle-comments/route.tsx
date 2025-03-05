@@ -6,16 +6,14 @@ const prisma = new PrismaClient();
 
 export async function POST(request: Request) {
   try {
-    const { data: session } = await authClient.getSession({ 
-      fetchOptions: { 
-        headers: { 
-          cookie: request.headers.get('cookie') || '' 
-        } 
-      } 
+    const { data: session } = await authClient.getSession({
+      fetchOptions: {
+        headers: {
+          cookie: request.headers.get("cookie") || "",
+        },
+      },
     });
 
-    console.log("Session:", session);
-    
     if (!session) {
       return NextResponse.json(
         { message: "You must be logged in to toggle comments" },
@@ -32,7 +30,7 @@ export async function POST(request: Request) {
       );
     }
 
-    if (typeof commentsEnabled !== 'boolean') {
+    if (typeof commentsEnabled !== "boolean") {
       return NextResponse.json(
         { message: "Comments enabled status must be a boolean" },
         { status: 400 }
@@ -45,10 +43,7 @@ export async function POST(request: Request) {
     });
 
     if (!existingPost) {
-      return NextResponse.json(
-        { message: "Post not found" },
-        { status: 404 }
-      );
+      return NextResponse.json({ message: "Post not found" }, { status: 404 });
     }
 
     // Verify the user owns the post

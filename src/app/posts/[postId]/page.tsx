@@ -103,6 +103,7 @@ export default async function PostPage({
       caption: true,
       createdAt: true,
       averageRating: true,
+      commentsEnabled: true,
       ratings: {
         select: {
           rating: true,
@@ -257,41 +258,46 @@ export default async function PostPage({
               <SaveButton boards={user.boards} postId={postId} />
             </div>
 
-            {/* Your rating - Interactive */}
+            {/* Your rating */}
             <div className="px-4 pb-4 flex items-center gap-2">
               <span className="text-gray-400">Your rating:</span>
               <StarRating postId={postId} existingRating={rating} />
             </div>
 
             {/* Comments */}
-            <div className="border-t border-zinc-800 mt-2">
-              <CommentBox postId={postId} />
-              <div className="p-4">
-                {post.comments.map((comment) => (
-                  <div key={comment.id} className="flex items-start gap-3 py-2">
-                    <Avatar className="w-8 h-8 bg-zinc-700">
-                      <Image
-                        src={comment.user.image || "/placeholder.svg"}
-                        alt={`${comment.user.username}'s profile picture`}
-                        width={32}
-                        height={32}
-                        className="rounded-full object-cover"
-                      />
-                    </Avatar>
-                    <div className="flex-1">
-                      <div className="flex flex-col">
-                        <Link href={`/user/${comment.user.username}`}>
-                          <span className="text-gray-400">
-                            {comment.user.username}
-                          </span>
-                        </Link>
-                        <p className="mt-1">{comment.content}</p>
+            {post.commentsEnabled && (
+              <div className="border-t border-zinc-800 mt-2">
+                <CommentBox postId={postId} />
+                <div className="p-4">
+                  {post.comments.map((comment) => (
+                    <div
+                      key={comment.id}
+                      className="flex items-start gap-3 py-2"
+                    >
+                      <Avatar className="w-8 h-8 bg-zinc-700">
+                        <Image
+                          src={comment.user.image || "/placeholder.svg"}
+                          alt={`${comment.user.username}'s profile picture`}
+                          width={32}
+                          height={32}
+                          className="rounded-full object-cover"
+                        />
+                      </Avatar>
+                      <div className="flex-1">
+                        <div className="flex flex-col">
+                          <Link href={`/user/${comment.user.username}`}>
+                            <span className="text-gray-400">
+                              {comment.user.username}
+                            </span>
+                          </Link>
+                          <p className="mt-1">{comment.content}</p>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
           </Card>
         </div>
       </div>
