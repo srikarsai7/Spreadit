@@ -1,14 +1,32 @@
 "use client";
 
 import * as React from "react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Home, User, ClipboardList, PlusCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { authClient } from "@/lib/auth-client";
 
 export default function Navbar() {
   const [searchQuery, setSearchQuery] = useState("");
   const router = useRouter();
+  const [username, setUsername] = useState("");
+
+  useEffect(() => {
+      const fetchSession = async () => {
+        try {
+          const { data: session } = await authClient.getSession();
+  
+          if (session && session.user) {
+            setUsername(session.user.username || session.user.id);
+          }
+        } catch (error) {
+          console.error("Error fetching session:", error);
+        }
+      };
+  
+      fetchSession();
+    }, []);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -48,7 +66,7 @@ export default function Navbar() {
         {/* Rest of the Navbar remains the same */}
         <div className="flex space-x-6">
           <Link
-            href="/user"
+            href={username ? `/user/${username}` : "/login"}
             className="flex items-center space-x-2 p-2 hover:bg-red-700 rounded-lg"
           >
             <User size={20} />
