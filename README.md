@@ -4,10 +4,20 @@
 
 1. Main setup:
    ```bash
+   # Clone project
    git clone git@github.com:CSC307Winter2025/SpreadIt.git
    cd SpreadIt
+
+   # Install packages
    npm install
+
+   # Run database in Docker
    docker compose up -d
+
+   # Generate Prisma client and seed the database
+   npx prisma migrate reset
+
+   # Configure .env file
    cp .env.example .env
    open .env # macOS only
    ```
