@@ -5,24 +5,15 @@ import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import StarRating from "@/components/star-rating";
-import { CircleAlert } from "lucide-react";
 import Navbar from "@/components/navbar";
 import Link from "next/link";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-  DialogClose,
-} from "@/components/ui/dialog";
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
 import React from "react";
 import SaveButton from "@/components/save-button";
 import CommentBox from "@/components/comment-box";
 import { getAverageRating } from "@/lib/utils";
+import ReportButton from "@/components/report-button";
 
 function AuthorInfo({
   image,
@@ -47,44 +38,6 @@ function AuthorInfo({
         <span className="text-white font-medium">{username}</span>
       </div>
     </Link>
-  );
-}
-
-function ReportButton() {
-  return (
-    <Dialog>
-      <DialogTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="h-8 w-8 text-white"
-          title="Report"
-        >
-          <CircleAlert className="h-5 w-5" />
-        </Button>
-      </DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Report Post?</DialogTitle>
-          <DialogDescription>
-            Help us keep our community safe and respectful by reporting posts
-            that violate our guidelines.
-          </DialogDescription>
-        </DialogHeader>
-        <div className="flex justify-end gap-2 mt-4">
-          <DialogClose asChild>
-            <Button variant="outline" className="text-gray-500">
-              Cancel
-            </Button>
-          </DialogClose>
-          <DialogClose asChild>
-            <Button className="bg-red-500 hover:bg-red-600 text-gray-50">
-              Report
-            </Button>
-          </DialogClose>
-        </div>
-      </DialogContent>
-    </Dialog>
   );
 }
 
@@ -226,7 +179,7 @@ export default async function PostPage({
             <div className="px-4 pb-2 flex justify-between items-center">
               <h2 className="text-xl font-bold">{post.title}</h2>
               <div className="flex gap-2">
-                <ReportButton />
+                <ReportButton postId={postId} />
               </div>
             </div>
 

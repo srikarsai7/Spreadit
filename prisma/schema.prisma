@@ -37,6 +37,7 @@ model User {
   pollVotes       PollVote[]
   writtenPosts    Post[]                   @relation("WrittenPosts")
   favoritePosts   Post[]                   @relation("FavoritePosts")
+  reports         PostReport[]
 
   @@unique([email])
   @@unique([username])
@@ -109,6 +110,7 @@ model Post {
   postTags        PostTag[]
   restaurant      Restaurant?  @relation(fields: [restaurantId], references: [restaurantId])
   restaurantId    String?
+  reports         PostReport[]
 
   @@map("post")
 }
@@ -282,4 +284,16 @@ model Restaurant {
   posts        Post[]
 
   @@map("restraunts")
+}
+
+model PostReport {
+  id         String   @id @default(uuid())
+  postId     String
+  reporterId String
+  createdAt  DateTime @default(now())
+  post       Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  reporter   User     @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, reporterId])
+  @@map("postReport")
 }
