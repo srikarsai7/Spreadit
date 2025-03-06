@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Home, User, ClipboardList, PlusCircle, Tag, X, Search } from "lucide-react";
+import { Home, User, ClipboardList, PlusCircle, Tag, X, Search, SortAsc } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 
@@ -11,6 +11,7 @@ export default function Navbar() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [tagInput, setTagInput] = useState("");
+  const [sortBy, setSortBy] = useState("trending");
   const [isExpanded, setIsExpanded] = useState(false);
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -34,6 +35,7 @@ export default function Navbar() {
     
     const urlSearchQuery = searchParams.get("search") || "";
     const urlTags = searchParams.get("tags") ? searchParams.get("tags")?.split(",") || [] : [];
+    const urlSortBy = searchParams.get("sortBy") || "trending";
     
     if (urlSearchQuery || urlTags.length > 0) {
       setIsExpanded(true);
@@ -41,6 +43,7 @@ export default function Navbar() {
     
     setSearchQuery(urlSearchQuery);
     setSelectedTags(urlTags);
+    setSortBy(urlSortBy);
     
     const handleClickOutside = (event: MouseEvent) => {
       if (searchRef.current && !searchRef.current.contains(event.target as Node)) {
@@ -66,6 +69,8 @@ export default function Navbar() {
     if (selectedTags.length > 0) {
       queryParams.set("tags", selectedTags.join(","));
     }
+    
+    queryParams.set("sortBy", sortBy);
     
     const queryString = queryParams.toString();
     router.push(`/home${queryString ? `?${queryString}` : ''}`);
@@ -161,6 +166,50 @@ export default function Navbar() {
                         onKeyDown={handleTagInput}
                         className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
                       />
+                    </div>
+                  </div>
+                  
+                  {/* Sort section */}
+                  <div className="mb-4">
+                    <div className="flex items-center gap-2 mb-2">
+                      <SortAsc size={16} className="text-gray-500" />
+                      <span className="text-sm font-medium text-gray-700">Sort by</span>
+                    </div>
+                    
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setSortBy("trending")}
+                        className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                          sortBy === "trending" 
+                            ? "bg-red-600 text-white" 
+                            : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                        }`}
+                      >
+                        Trending
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setSortBy("recent")}
+                        className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                          sortBy === "recent" 
+                            ? "bg-red-600 text-white" 
+                            : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                        }`}
+                      >
+                        Most Recent
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setSortBy("highest-rating")}
+                        className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                          sortBy === "highest-rating" 
+                            ? "bg-red-600 text-white" 
+                            : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                        }`}
+                      >
+                        Highest Rating
+                      </button>
                     </div>
                   </div>
                   
