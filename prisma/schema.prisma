@@ -88,24 +88,27 @@ model Verification {
 }
 
 model Post {
-  id              String    @id @default(uuid())
+  id              String       @id @default(uuid())
   title           String
   imageUrl        String
   caption         String?
   tags            String[]
   location        String?
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
-  commentsEnabled Boolean   @default(true)
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  commentsEnabled Boolean      @default(true)
   authorId        String
   favoritedById   String?
   averageRating   Float?
   comments        Comment[]
-  author          User      @relation("WrittenPosts", fields: [authorId], references: [id], onDelete: Cascade)
-  favoritedBy     User?     @relation("FavoritePosts", fields: [favoritedById], references: [id])
+  author          User         @relation("WrittenPosts", fields: [authorId], references: [id], onDelete: Cascade)
+  favoritedBy     User?        @relation("FavoritePosts", fields: [favoritedById], references: [id])
   ratings         Rating[]
   userId          String?
   boards          Board[]
+  postTags        PostTag[]
+  restaurant      Restaurant?  @relation(fields: [restaurantId], references: [restaurantId])
+  restaurantId    String?
 
   @@map("post")
 }
@@ -251,4 +254,32 @@ model CompetitionParticipant {
 
   @@id([userId, competitionId])
   @@map("competitionParticipant")
+}
+
+model Tag {
+  tagId    String    @id @map("tagid")
+  name     String    @map("tag")
+  postTags PostTag[]
+
+  @@map("tags")
+}
+
+model PostTag {
+  id     String @id @default(uuid())
+  postId String
+  tagId  String
+  post   Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
+  tag    Tag    @relation(fields: [tagId], references: [tagId], onDelete: Cascade)
+
+  @@unique([postId, tagId])
+  @@map("post_tags")
+}
+
+model Restaurant {
+  restaurantId String @id @map("restrauntId")
+  name         String
+  location     String
+  posts        Post[]
+
+  @@map("restraunts")
 }
