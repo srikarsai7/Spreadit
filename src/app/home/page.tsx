@@ -7,7 +7,7 @@ import { headers } from "next/headers";
 export default async function HomePage({
   searchParams,
 }: {
-  searchParams: { search?: string };
+  searchParams: { search?: string; tags?: string };
 }) {
   const session = await auth.api.getSession({
     headers: await headers(),
@@ -17,18 +17,38 @@ export default async function HomePage({
   }
 
   const searchQuery = (await searchParams).search || "";
+  const tagQuery = (await searchParams).tags || "";
+  const tags = tagQuery ? tagQuery.split(",") : [];
+
+  let whereCondition: any = {};
+  const conditions = [];
+  
+  if (searchQuery) {
+    conditions.push({
+      OR: [
+        { title: { contains: searchQuery.trim(), mode: "insensitive" } },
+        { caption: { contains: searchQuery.trim(), mode: "insensitive" } },
+        { location: { contains: searchQuery.trim(), mode: "insensitive" } },
+      ],
+    });
+  }
+  
+  if (tags.length > 0) {
+    conditions.push({
+      AND: tags.map(tag => ({
+        tags: { has: tag.trim() }
+      })),
+    });
+  }
+  
+  if (conditions.length > 0) {
+    whereCondition = {
+      AND: conditions,
+    };
+  }
 
   const posts = await prisma.post.findMany({
-    where: searchQuery
-      ? {
-          OR: [
-            { title: { contains: searchQuery.trim(), mode: "insensitive" } },
-            { caption: { contains: searchQuery.trim(), mode: "insensitive" } },
-            { tags: { has: searchQuery.trim() } },
-            { location: { contains: searchQuery.trim(), mode: "insensitive" } },
-          ],
-        }
-      : {},
+    where: whereCondition,
     orderBy: {
       createdAt: "desc",
     },
@@ -46,9 +66,19 @@ export default async function HomePage({
             <PostGrid posts={posts} />
           ) : (
             <div className="text-white text-center text-2xl py-10">
-              {searchQuery
-                ? `No posts found matching "${searchQuery}"`
-                : "No posts available"}
+              {searchQuery || tags.length > 0 ? (
+                <div>
+                  <p>No posts found matching your search criteria:</p>
+                  <div className="text-lg mt-2">
+                    {searchQuery && <p>Text: "{searchQuery}"</p>}
+                    {tags.length > 0 && (
+                      <p>Tags: {tags.map(tag => `#${tag}`).join(", ")}</p>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                "No posts available"
+              )}
             </div>
           )}
         </div>
