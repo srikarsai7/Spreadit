@@ -14,17 +14,21 @@ export default async function HomePage({
   });
 
   if (!session) {
-    return <div className="mt-20 text-center text-xl font-medium">Not authenticated</div>;
+    return (
+      <div className="mt-20 text-center text-xl font-medium">
+        Not authenticated
+      </div>
+    );
   }
 
-  const searchQuery = searchParams.search || "";
-  const tagQuery = searchParams.tags || "";
-  const sortBy = searchParams.sortBy || "trending";
-  const tags = tagQuery ? tagQuery.split(",") : [];
+  const { search, tags: tagQuery, sortBy: sort } = await searchParams;
+  const searchQuery = (search as string) || "";
+  const tags = tagQuery ? (tagQuery as string).split(",") : [];
+  const sortBy = (sort as string) || "trending";
 
   let whereCondition: any = {};
   const conditions = [];
-  
+
   if (searchQuery) {
     conditions.push({
       OR: [
@@ -34,15 +38,15 @@ export default async function HomePage({
       ],
     });
   }
-  
+
   if (tags.length > 0) {
     conditions.push({
-      AND: tags.map(tag => ({
-        tags: { has: tag.trim() }
+      AND: tags.map((tag) => ({
+        tags: { has: tag.trim() },
       })),
     });
   }
-  
+
   if (conditions.length > 0) {
     whereCondition = {
       AND: conditions,
@@ -54,7 +58,7 @@ export default async function HomePage({
     include: {
       ratings: {
         orderBy: {
-          createdAt: 'desc',
+          createdAt: "desc",
         },
       },
     },
@@ -63,34 +67,40 @@ export default async function HomePage({
   const oneWeekAgo = new Date();
   oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
 
-  const processedPosts = posts.map(post => {
-    const totalRating = post.ratings.reduce((sum, rating) => sum + rating.rating, 0);
+  const processedPosts = posts.map((post) => {
+    const totalRating = post.ratings.reduce(
+      (sum, rating) => sum + rating.rating,
+      0
+    );
     const ratingCount = post.ratings.length;
     const avgRating = ratingCount > 0 ? totalRating / ratingCount : 0;
-    
-    const recentRatings = post.ratings.filter(rating => 
-      new Date(rating.createdAt) >= oneWeekAgo
+
+    const recentRatings = post.ratings.filter(
+      (rating) => new Date(rating.createdAt) >= oneWeekAgo
     );
-    
-    const ratingGain = recentRatings.reduce((sum, rating) => sum + rating.rating, 0);
-    
+
+    const ratingGain = recentRatings.reduce(
+      (sum, rating) => sum + rating.rating,
+      0
+    );
+
     return {
       ...post,
       avgRating,
       ratingCount,
-      ratingGain
+      ratingGain,
     };
   });
 
   let sortedPosts;
-  if (sortBy === 'trending') {
+  if (sortBy === "trending") {
     sortedPosts = processedPosts.sort((a, b) => {
       if (b.ratingGain !== a.ratingGain) {
         return b.ratingGain - a.ratingGain;
       }
       return b.avgRating - a.avgRating;
     });
-  } else if (sortBy === 'highest-rating') {
+  } else if (sortBy === "highest-rating") {
     sortedPosts = processedPosts.sort((a, b) => {
       if (b.avgRating !== a.avgRating) {
         return b.avgRating - a.avgRating;
@@ -98,8 +108,9 @@ export default async function HomePage({
       return b.ratingCount - a.ratingCount;
     });
   } else {
-    sortedPosts = processedPosts.sort((a, b) => 
-      new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    sortedPosts = processedPosts.sort(
+      (a, b) =>
+        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
     );
   }
 
@@ -109,17 +120,27 @@ export default async function HomePage({
       <div className="container mx-auto pt-20 px-4">
         <div className="flex justify-between items-center mb-6 mt-4">
           <h1 className="text-2xl font-bold">Posts</h1>
-          
+
           {/* Display active filters if any */}
           {(searchQuery || tags.length > 0 || sortBy !== "trending") && (
             <div className="text-sm text-gray-600">
               <span className="font-medium">Active filters: </span>
-              {searchQuery && <span className="mr-2">Search: "{searchQuery}"</span>}
-              {tags.length > 0 && <span className="mr-2">Tags: {tags.map(tag => `#${tag}`).join(", ")}</span>}
+              {searchQuery && (
+                <span className="mr-2">Search: "{searchQuery}"</span>
+              )}
+              {tags.length > 0 && (
+                <span className="mr-2">
+                  Tags: {tags.map((tag) => `#${tag}`).join(", ")}
+                </span>
+              )}
               {sortBy !== "trending" && (
                 <span>
-                  Sort: {sortBy === "highest-rating" ? "Highest Rating" : 
-                         sortBy === "recent" ? "Most Recent" : sortBy}
+                  Sort:{" "}
+                  {sortBy === "highest-rating"
+                    ? "Highest Rating"
+                    : sortBy === "recent"
+                    ? "Most Recent"
+                    : sortBy}
                 </span>
               )}
             </div>
@@ -138,7 +159,7 @@ export default async function HomePage({
                 <div className="text-gray-600">
                   {searchQuery && <p>Text: "{searchQuery}"</p>}
                   {tags.length > 0 && (
-                    <p>Tags: {tags.map(tag => `#${tag}`).join(", ")}</p>
+                    <p>Tags: {tags.map((tag) => `#${tag}`).join(", ")}</p>
                   )}
                 </div>
               </div>
