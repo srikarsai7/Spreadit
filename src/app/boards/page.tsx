@@ -1,19 +1,46 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import BoardsForm from "@/components/boards-form";
 import Navbar from "@/components/navbar";
 
 export default function BoardsPage() {
-  const [boards, setBoards] = useState([
-    { id: 1, name: "Favorites" },
-    { id: 2, name: "Breakfast Sandos" },
-  ]);
+  const [boards, setBoards] = useState<{ id: number; name: string }[]>([]);
 
-  const addBoard = (newBoardName: string) => {
-    const newBoard = { id: boards.length + 1, name: newBoardName };
-    setBoards([...boards, newBoard]);
+  // Fetch boards from database
+  useEffect(() => {
+    const fetchBoards = async () => {
+      try {
+        const response = await fetch("/api/boards");
+        const data = await response.json();
+        setBoards(data.boards);
+      } catch (error) {
+        console.error("Error fetching boards:", error);
+      }
+    };
+
+    fetchBoards();
+  }, []);
+
+  // Add new board to database
+  const addBoard = async (newBoardName: string) => {
+    try {
+      const response = await fetch("/api/boards", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ name: newBoardName }),
+      });
+
+      if (response.ok) {
+        const newBoard = await response.json();
+        setBoards([...boards, newBoard]);
+      }
+    } catch (error) {
+      console.error("Error adding board:", error);
+    }
   };
 
   return (
