@@ -12,6 +12,7 @@ import {
   X,
   Search,
   SortAsc,
+  LocateIcon,
 } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
@@ -111,7 +112,7 @@ export default function Navbar() {
 
   return (
     <nav className="w-full bg-red-600 text-white shadow-lg fixed top-0 z-50">
-      <div className="flex justify-between items-center px-4 py-3 w-full max-w-7xl mx-auto">
+      <div className="flex justify-between items-center px-4 py-3 w-full mx-auto">
         <div className="flex items-center">
           <Link
             href="/home"
@@ -277,6 +278,14 @@ export default function Navbar() {
           >
             <ClipboardList size={20} />
             <span className="hidden sm:inline">Boards</span>
+          </Link>
+
+          <Link
+            href="/map"
+            className="flex items-center space-x-1 p-2 hover:bg-red-700 rounded-lg"
+          >
+            <LocateIcon size={20} />
+            <span className="hidden sm:inline">Maps</span>
           </Link>
 
           <Link

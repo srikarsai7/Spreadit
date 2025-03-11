@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { Home, User, ClipboardList, PlusCircle } from "lucide-react";
+import { Home, User, ClipboardList, PlusCircle, LocateIcon } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 
 export default function Navbar() {
@@ -55,6 +55,14 @@ export default function Navbar() {
             <span>Boards</span>
           </Link>
 
+          <Link
+            href="/map"
+            className="flex items-center space-x-1 p-2 hover:bg-red-700 rounded-lg"
+          >
+            <LocateIcon size={20} />
+            <span className="hidden sm:inline">Maps</span>
+          </Link>
+          
           <Link
             href="/post"
             className="flex items-center space-x-2 p-2 hover:bg-red-700 rounded-lg"
