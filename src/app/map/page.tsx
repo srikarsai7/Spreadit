@@ -3,9 +3,10 @@
 import { useState, useEffect } from "react";
 import dynamic from 'next/dynamic';
 import Navbar from "@/components/navbar";
+import Link from "next/link";
 import 'leaflet/dist/leaflet.css';
+import L from "leaflet";
 
-// Define your types
 type Post = {
   id: string;
   title: string;
@@ -15,14 +16,11 @@ type Post = {
   authorId: string;
 };
 
-// Define your marker interface
 interface MarkerData {
   geocode: [number, number];
-  popUp: string;
-  imageUrl: string;
+  post: Post;
 }
 
-// Dynamically import Leaflet components with SSR disabled
 const MapContainer = dynamic(
   () => import('react-leaflet').then((mod) => mod.MapContainer),
   { ssr: false }
@@ -43,6 +41,49 @@ const Popup = dynamic(
   { ssr: false }
 );
 
+const MarkerClusterGroup = dynamic(
+  () => import('react-leaflet-markercluster').then((mod) => mod.default),
+  { ssr: false }
+);
+
+const PostGridPopup = ({ post }: { post: Post }) => {
+  return (
+    <div className="overflow-hidden rounded-lg shadow-2xl bg-gray-1800 border border-gray-1800">
+      <div className="relative">
+        <img 
+          src={post.imageUrl} 
+          alt={post.title} 
+          className="w-full h-48 object-cover"
+        />
+        <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black via-black/80 to-transparent p-3">
+          <h3 className="text-white font-semibold text-lg truncate">{post.title}</h3>
+          {post.location && (
+            <p className="text-gray-300 text-sm opacity-90 truncate flex items-center gap-1">
+              <img src="/marker.png" alt="marker" width={12.5} height={19}/>
+              {post.location}
+            </p>
+          )}
+        </div>
+      </div>
+      
+      <div className="p-4 bg-gray-800">
+        {post.caption && (
+          <p className="text-gray-300 text-sm mb-3 line-clamp-2">{post.caption}</p>
+        )}
+        
+        <div className="flex justify-between items-center pt-2 border-t border-gray-700">
+          <Link 
+            href={`/posts/${post.id}`} 
+            className="px-3 py-1 bg-gray-700 hover:bg-gray-600 text-gray-200 rounded-md text-sm font-medium transition-colors duration-200"
+          >
+            View Post
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 export default function MapLeaflet() {
   const [position, setPosition] = useState<[number, number]>([35.2828, -120.6596]);
   const [posts, setPosts] = useState<Post[]>([]);
@@ -50,37 +91,47 @@ export default function MapLeaflet() {
   const [loading, setLoading] = useState(true);
   const [mapReady, setMapReady] = useState(false);
   const [customIcon, setCustomIcon] = useState<any>(null);
-
-  // Initialize Leaflet
+  
   useEffect(() => {
-    // Import Leaflet dynamically
-    import('leaflet').then((L) => {
-      // Fix for default icon paths
-      delete (L.Icon.Default.prototype as any)._getIconUrl;
-      L.Icon.Default.mergeOptions({
-        iconRetinaUrl: '/marker-icon-2x.png',
-        iconUrl: '/marker-icon.png',
-        shadowUrl: '/marker-shadow.png',
-      });
+    if (typeof window !== 'undefined') {
+      import('leaflet').then((L) => {
+        delete (L.Icon.Default.prototype as any)._getIconUrl;
+        L.Icon.Default.mergeOptions({
+          iconRetinaUrl: '/marker-icon-2x.png',
+          iconUrl: '/marker-icon.png',
+          shadowUrl: '/marker-shadow.png',
+        });
 
-      // Create custom icon
-      const icon = new L.Icon({
-        iconUrl: "/marker.png",
-        iconSize: [25, 38],
+        const icon = new L.Icon({
+          iconUrl: "/marker.png",
+          iconSize: [25, 38],
+        });
+        
+        setCustomIcon(icon);
+        setMapReady(true);
+        
+        const style = document.createElement('style');
+        style.textContent = `
+          .leaflet-popup-content-wrapper {
+            background: #1f2937;
+            color: #e5e7eb;
+            border-radius: 0.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+          }
+          .leaflet-popup-tip {
+            background: #1f2937;
+          }
+        `;
+        document.head.appendChild(style);
       });
-      
-      setCustomIcon(icon);
-      setMapReady(true);
-    });
+    }
   }, []);
-
-  // Fetch posts from your API
+  
   useEffect(() => {
     const fetchPosts = async () => {
       try {
         const response = await fetch('/api/map');
         const data = await response.json();
-        // Filter posts that have a location
         const postsWithLocation = data.filter((post: Post) => post.location);
         setPosts(postsWithLocation);
       } catch (error) {
@@ -91,12 +142,11 @@ export default function MapLeaflet() {
     fetchPosts();
   }, []);
 
-  // Convert locations to coordinates
   useEffect(() => {
     const getCoordinates = async () => {
       if (posts.length === 0) return;
 
-      setLoading(false);
+      setLoading(true);
       
       try {
         const newMarkers = await Promise.all(
@@ -110,8 +160,7 @@ export default function MapLeaflet() {
               if (data.lat && data.lng) {
                 return {
                   geocode: [data.lat, data.lng] as [number, number],
-                  popUp: `${post.title}${post.caption ? ` - ${post.caption}` : ''}`,
-                  imageUrl: post.imageUrl
+                  post: post
                 };
               }
             } catch (error) {
@@ -121,14 +170,12 @@ export default function MapLeaflet() {
           })
         );
 
-        // Filter out any null values from failed geocoding
         const validMarkers = newMarkers.filter(
           (marker): marker is MarkerData => marker !== null
         );
 
         setMarkers(validMarkers);
         
-        // Update map center to the first post if available
         if (validMarkers.length > 0) {
           setPosition(validMarkers[0].geocode);
         }
@@ -142,12 +189,26 @@ export default function MapLeaflet() {
     getCoordinates();
   }, [posts]);
 
+  const createClusterCustomIcon = (cluster: any) => {
+    const count = cluster.getChildCount();
+    const size = count < 10 ? 30 : count < 100 ? 40 : 50;
+    const color = count < 10 ? '#FF6347' : count < 100 ? '#32CD32' : '#FF4500';
+
+    return L.divIcon({
+      html: `<div style="background-color: ${color}; width: ${size}px; height: ${size}px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 14px;">${count}</div>`,
+      className: 'custom-cluster-icon',
+      iconSize: L.point(size, size, true),
+    });
+  };
+
   if (!mapReady || (loading && markers.length === 0)) {
     return (
       <div>
         <Navbar />
         <div className="flex justify-center items-center h-screen">
-          <p>Loading map data...</p>
+          <div className="bg-gray-1800 text-gray-300 p-4 rounded-lg shadow-lg">
+            <p>Loading map data...</p>
+          </div>
         </div>
       </div>
     );
@@ -156,23 +217,26 @@ export default function MapLeaflet() {
   return (
     <div>
       <Navbar />
-      <div style={{ height: "100vh", width: "100%" }}>
+      <div className="h-screen w-full">
         {mapReady && (
-          <MapContainer center={position} zoom={13} style={{ height: "100vh", width: "100%" }}>
+          <MapContainer center={position} zoom={13} className="h-screen w-full">
             <TileLayer
               attribution='&copy; <a href="https://www.stadiamaps.com/" target="_blank">Stadia Maps</a> &copy; <a href="https://openmaptiles.org/" target="_blank">OpenMapTiles</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
               url="https://tiles.stadiamaps.com/tiles/alidade_smooth_dark/{z}/{x}/{y}{r}.jpg"
             />
-            {markers.map((marker, index) => (
-              <Marker position={marker.geocode} icon={customIcon} key={index}>
-                <Popup>
-                  <div className="max-w-xs">
-                    <img src={marker.imageUrl} alt="Post image" className="w-full h-24 object-cover mb-2 rounded" />
-                    <p>{marker.popUp}</p>
-                  </div>
-                </Popup>
-              </Marker>
-            ))}
+            {MarkerClusterGroup && (
+              <MarkerClusterGroup
+                iconCreateFunction={createClusterCustomIcon}
+              >
+                {markers.map((marker, index) => (
+                  <Marker position={marker.geocode} icon={customIcon} key={index}>
+                    <Popup maxWidth={500} minWidth={200}>
+                      <PostGridPopup post={marker.post} />
+                    </Popup>
+                  </Marker>
+                ))}
+              </MarkerClusterGroup>
+            )}
           </MapContainer>
         )}
       </div>
