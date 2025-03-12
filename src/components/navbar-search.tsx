@@ -4,6 +4,7 @@ import * as React from "react";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
+  Trophy,
   Home,
   User,
   ClipboardList,
@@ -265,11 +266,11 @@ export default function Navbar() {
 
         <div className="flex space-x-3">
           <Link
-            href={username ? `/user/${username}` : "/login"}
-            className="flex items-center space-x-1 p-2 hover:bg-red-700 rounded-lg"
+            href="/competitions"
+            className="flex items-center space-x-2 p-2 hover:bg-red-700 rounded-lg"
           >
-            <User size={20} />
-            <span className="hidden sm:inline">Profile</span>
+            <Trophy size={20} />
+            <span>Competitions</span>
           </Link>
 
           <Link
@@ -294,6 +295,14 @@ export default function Navbar() {
           >
             <PlusCircle size={20} />
             <span className="hidden sm:inline">Post</span>
+          </Link>
+
+          <Link
+            href={username ? `/user/${username}` : "/login"}
+            className="flex items-center space-x-1 p-2 hover:bg-red-700 rounded-lg"
+          >
+            <User size={20} />
+            <span className="hidden sm:inline">Profile</span>
           </Link>
         </div>
       </div>
