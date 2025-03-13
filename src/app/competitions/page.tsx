@@ -93,7 +93,7 @@ export default function CompetitionsPage() {
                 className="p-4 bg-zinc-900 hover:bg-zinc-800 transition-colors cursor-pointer"
               >
                 <h4 className="text-lg font-medium text-white mb-2">
-                  Best Pizza {2023 - i}
+                  Best Sandwich {2023 - i}
                 </h4>
                 <p className="text-zinc-400 text-sm">
                   Winner: Master Chef {i + 1}
