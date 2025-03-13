@@ -60,6 +60,7 @@ export async function POST(request: Request) {
     });
 
     return NextResponse.json(updatedPost, { status: 200 });
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   } catch (error) {
     return NextResponse.json(
       { message: "Internal Server Error" },

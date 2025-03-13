@@ -4,6 +4,7 @@ import PostGrid from "@/components/post-grid";
 import Navbar from "@/components/navbar-search";
 import { headers } from "next/headers";
 
+
 export default async function HomePage({
   searchParams,
 }: {
@@ -26,6 +27,7 @@ export default async function HomePage({
   const tags = tagQuery ? (tagQuery as string).split(",") : [];
   const sortBy = (sort as string) || "trending";
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   let whereCondition: any = {};
   const conditions = [];
 
@@ -42,7 +44,16 @@ export default async function HomePage({
   if (tags.length > 0) {
     conditions.push({
       AND: tags.map((tag) => ({
-        tags: { has: tag.trim() },
+        postTags: {
+          some: {
+            tag: {
+              name: {
+                equals: tag.trim(),
+                mode: "insensitive", 
+              },
+            },
+          },
+        },
       })),
     });
   }
@@ -126,7 +137,7 @@ export default async function HomePage({
             <div className="text-sm text-gray-600">
               <span className="font-medium">Active filters: </span>
               {searchQuery && (
-                <span className="mr-2">Search: "{searchQuery}"</span>
+                <span className="mr-2">Search: &quot;{searchQuery}&quot;</span>
               )}
               {tags.length > 0 && (
                 <span className="mr-2">
@@ -157,7 +168,7 @@ export default async function HomePage({
                   No posts found matching your search criteria:
                 </p>
                 <div className="text-gray-600">
-                  {searchQuery && <p>Text: "{searchQuery}"</p>}
+                  {searchQuery && <p>Text: &quot;{searchQuery}&quot;</p>}
                   {tags.length > 0 && (
                     <p>Tags: {tags.map((tag) => `#${tag}`).join(", ")}</p>
                   )}

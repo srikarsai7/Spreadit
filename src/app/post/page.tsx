@@ -54,6 +54,7 @@ interface SandwichPost {
   caption?: string;
   created_at: string;
   commentsEnabled: boolean;
+  tags: string[];
 }
 
 const SandwichPostForm: React.FC = () => {
@@ -61,10 +62,13 @@ const SandwichPostForm: React.FC = () => {
   const [title, setTitle] = useState("");
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [caption, setCaption] = useState("");
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [posts, setPosts] = useState<SandwichPost[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [commentsEnabled, setCommentsEnabled] = useState(true);
+  const [tags, setTags] = useState<string[]>([]); 
+  const [newTag, setNewTag] = useState(""); 
 
   const { data: session, isPending } = useSession();
 
@@ -111,6 +115,7 @@ const SandwichPostForm: React.FC = () => {
           imageUrl,
           caption,
           commentsEnabled,
+          tags,
         }),
       });
 
@@ -126,6 +131,7 @@ const SandwichPostForm: React.FC = () => {
       setImageFile(null);
       setCaption("");
       setCommentsEnabled(true);
+      setTags([]); 
       router.push(`/posts/${createdPost.id}`);
     } catch (error) {
       setError(
@@ -137,7 +143,19 @@ const SandwichPostForm: React.FC = () => {
       setIsLoading(false);
     }
   };
+  const addTag = () => {
+    if (newTag.trim() && !tags.includes(newTag.trim())) {
+      setTags([...tags, newTag.trim()]);
+      setNewTag("");
+    }
+  };
 
+  const deleteTag = (tagToDelete: string) => {
+    setTags(tags.filter((tag) => tag !== tagToDelete));
+  };
+
+
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const toggleComments = (postId: string, enabled: boolean) => {
     fetch(`/api/post/toggle-comments`, {
       method: "POST",
@@ -192,6 +210,35 @@ const SandwichPostForm: React.FC = () => {
           }
           disabled={isLoading}
         />
+        <div className="flex items-center space-x-2">
+          <Input
+            placeholder="Add a tag"
+            value={newTag}
+            onChange={(e) => setNewTag(e.target.value)}
+            disabled={isLoading}
+          />
+          <Button onClick={addTag} disabled={isLoading}>
+            Add Tag
+          </Button>
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          {tags.map((tag) => (
+            <div
+              key={tag}
+              className="flex items-center bg-gray-200 px-2 py-1 rounded-md"
+            >
+              <span>{tag}</span>
+              <button
+                type="button"
+                onClick={() => deleteTag(tag)}
+                className="ml-2 text-red-500 hover:text-red-700"
+              >
+                ×
+              </button>
+            </div>
+          ))}
+        </div>
 
         <div className="flex items-center space-x-2">
           <ToggleButton

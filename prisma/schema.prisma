@@ -11,7 +11,7 @@ model User {
   id              String                   @id @default(uuid())
   name            String
   email           String
-  emailVerified   Boolean
+  emailVerified   Boolean?
   image           String?
   banner          String                   @default("/banners/red-sandwich-banner.png")
   createdAt       DateTime
@@ -19,6 +19,7 @@ model User {
   sessions        Session[]
   accounts        Account[]
   username        String?
+  displayUsername String?
   bio             String?
   location        String?
   followersCount  Int?                     @default(0)
@@ -93,7 +94,6 @@ model Post {
   title           String
   imageUrl        String
   caption         String?
-  tags            String[]
   location        String?
   createdAt       DateTime     @default(now())
   updatedAt       DateTime     @updatedAt
