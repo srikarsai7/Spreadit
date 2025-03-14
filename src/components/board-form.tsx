@@ -16,30 +16,6 @@ export default function BoardForm({ boardId, boardName, initialPosts = [] }: Boa
   const [newPostTitle, setNewPostTitle] = useState("");
   const [newPostImage, setNewPostImage] = useState("");
 
-  // Add new post
-  const addPost = async () => {
-    if (newPostTitle && newPostImage) {
-      try {
-        const response = await fetch(`/api/boards/${boardId}/posts`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ title: newPostTitle, imageUrl: newPostImage }),
-        });
-
-        if (response.ok) {
-          const newPost = await response.json();
-          setPosts([...posts, newPost]);
-          setNewPostTitle("");
-          setNewPostImage("");
-        }
-      } catch (error) {
-        console.error("Error adding post:", error);
-      }
-    }
-  };
-
   return (
     <div className="flex flex-col items-center p-6 w-full min-h-screen">
       <h1 className="text-3xl font-bold mb-6">{boardName}</h1>
@@ -55,21 +31,6 @@ export default function BoardForm({ boardId, boardName, initialPosts = [] }: Boa
         ))}
       </div>
 
-      <div className="mt-6 flex flex-col items-center w-full max-w-md gap-2">
-        <Input
-          type="text"
-          placeholder="Post Title"
-          value={newPostTitle}
-          onChange={(e) => setNewPostTitle(e.target.value)}
-        />
-        <Input
-          type="text"
-          placeholder="Image URL"
-          value={newPostImage}
-          onChange={(e) => setNewPostImage(e.target.value)}
-        />
-        <Button onClick={addPost} className="w-full">Add Post</Button>
       </div>
-    </div>
   );
 }

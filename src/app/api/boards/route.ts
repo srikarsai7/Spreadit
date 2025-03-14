@@ -2,6 +2,37 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { authClient } from "@/lib/auth-client";
 
+export async function GET(request: Request) {
+  try {
+    const { data: session } = await authClient.getSession({
+      fetchOptions: {
+        headers: {
+          cookie: request.headers.get("cookie") || "",
+        },
+      },
+    });
+
+    if (!session?.user) {
+      return NextResponse.json(
+        { message: "You must be logged in to view boards" },
+        { status: 401 }
+      );
+    }
+
+    const boards = await prisma.board.findMany({
+      where: { userId: session.user.id },
+    });
+
+    return NextResponse.json({ boards });
+  } catch (error) {
+    console.error("Error fetching boards:", error);
+    return NextResponse.json(
+      { error: "Failed to fetch boards" },
+      { status: 500 }
+    );
+  }
+}
+
 export async function POST(request: Request) {
   try {
  
@@ -50,35 +81,3 @@ export async function POST(request: Request) {
   }
 }
 
-export async function GET(request: Request) {
-  try {
-    const sessionResponse = await authClient.getSession({
-      fetchOptions: {
-        headers: {
-          cookie: request.headers.get("cookie") || ""
-        }
-      }
-    });
-    
-    const session = sessionResponse.data;
-
-    if (!session?.user) {
-      return NextResponse.json(
-        { message: "Unauthorized" },
-        { status: 401 }
-      );
-    }
-
-    const boards = await prisma.board.findMany({
-      where: { userId: session.user.id },
-    });
-
-    return NextResponse.json(boards);
-  } catch (error) {
-    console.error("Error fetching boards:", error);
-    return NextResponse.json(
-      { message: "Internal Server Error" },
-      { status: 500 }
-    );
-  }
-}
