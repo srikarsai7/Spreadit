@@ -4,25 +4,33 @@ import PostGrid from "@/components/post-grid";
 import Navbar from "@/components/navbar-search";
 import { headers } from "next/headers";
 
+
 export default async function HomePage({
   searchParams,
 }: {
-  searchParams: { search?: string; tags?: string };
+  searchParams: { search?: string; tags?: string; sortBy?: string };
 }) {
   const session = await auth.api.getSession({
     headers: await headers(),
   });
+
   if (!session) {
-    return <div>Not authenticated</div>;
+    return (
+      <div className="mt-20 text-center text-xl font-medium">
+        Not authenticated
+      </div>
+    );
   }
 
-  const searchQuery = (await searchParams).search || "";
-  const tagQuery = (await searchParams).tags || "";
-  const tags = tagQuery ? tagQuery.split(",") : [];
+  const { search, tags: tagQuery, sortBy: sort } = await searchParams;
+  const searchQuery = (search as string) || "";
+  const tags = tagQuery ? (tagQuery as string).split(",") : [];
+  const sortBy = (sort as string) || "trending";
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   let whereCondition: any = {};
   const conditions = [];
-  
+
   if (searchQuery) {
     conditions.push({
       OR: [
@@ -32,15 +40,24 @@ export default async function HomePage({
       ],
     });
   }
-  
+
   if (tags.length > 0) {
     conditions.push({
-      AND: tags.map(tag => ({
-        tags: { has: tag.trim() }
+      AND: tags.map((tag) => ({
+        postTags: {
+          some: {
+            tag: {
+              name: {
+                equals: tag.trim(),
+                mode: "insensitive", 
+              },
+            },
+          },
+        },
       })),
     });
   }
-  
+
   if (conditions.length > 0) {
     whereCondition = {
       AND: conditions,
@@ -49,39 +66,119 @@ export default async function HomePage({
 
   const posts = await prisma.post.findMany({
     where: whereCondition,
-    orderBy: {
-      createdAt: "desc",
-    },
     include: {
-      ratings: true,
+      ratings: {
+        orderBy: {
+          createdAt: "desc",
+        },
+      },
     },
   });
+
+  const oneWeekAgo = new Date();
+  oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
+
+  const processedPosts = posts.map((post) => {
+    const totalRating = post.ratings.reduce(
+      (sum, rating) => sum + rating.rating,
+      0
+    );
+    const ratingCount = post.ratings.length;
+    const avgRating = ratingCount > 0 ? totalRating / ratingCount : 0;
+
+    const recentRatings = post.ratings.filter(
+      (rating) => new Date(rating.createdAt) >= oneWeekAgo
+    );
+
+    const ratingGain = recentRatings.reduce(
+      (sum, rating) => sum + rating.rating,
+      0
+    );
+
+    return {
+      ...post,
+      avgRating,
+      ratingCount,
+      ratingGain,
+    };
+  });
+
+  let sortedPosts;
+  if (sortBy === "trending") {
+    sortedPosts = processedPosts.sort((a, b) => {
+      if (b.ratingGain !== a.ratingGain) {
+        return b.ratingGain - a.ratingGain;
+      }
+      return b.avgRating - a.avgRating;
+    });
+  } else if (sortBy === "highest-rating") {
+    sortedPosts = processedPosts.sort((a, b) => {
+      if (b.avgRating !== a.avgRating) {
+        return b.avgRating - a.avgRating;
+      }
+      return b.ratingCount - a.ratingCount;
+    });
+  } else {
+    sortedPosts = processedPosts.sort(
+      (a, b) =>
+        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    );
+  }
 
   return (
     <>
       <Navbar />
-      <div className="min-h-screen bg-black">
-        <div className="max-w-6xl mx-auto px-4 pt-20">
-          {posts.length > 0 ? (
-            <PostGrid posts={posts} />
-          ) : (
-            <div className="text-white text-center text-2xl py-10">
-              {searchQuery || tags.length > 0 ? (
-                <div>
-                  <p>No posts found matching your search criteria:</p>
-                  <div className="text-lg mt-2">
-                    {searchQuery && <p>Text: "{searchQuery}"</p>}
-                    {tags.length > 0 && (
-                      <p>Tags: {tags.map(tag => `#${tag}`).join(", ")}</p>
-                    )}
-                  </div>
-                </div>
-              ) : (
-                "No posts available"
+      <div className="container mx-auto pt-20 px-4">
+        <div className="flex justify-between items-center mb-6 mt-4">
+          <h1 className="text-2xl font-bold">Posts</h1>
+
+          {/* Display active filters if any */}
+          {(searchQuery || tags.length > 0 || sortBy !== "trending") && (
+            <div className="text-sm text-gray-600">
+              <span className="font-medium">Active filters: </span>
+              {searchQuery && (
+                <span className="mr-2">Search: &quot;{searchQuery}&quot;</span>
+              )}
+              {tags.length > 0 && (
+                <span className="mr-2">
+                  Tags: {tags.map((tag) => `#${tag}`).join(", ")}
+                </span>
+              )}
+              {sortBy !== "trending" && (
+                <span>
+                  Sort:{" "}
+                  {sortBy === "highest-rating"
+                    ? "Highest Rating"
+                    : sortBy === "recent"
+                    ? "Most Recent"
+                    : sortBy}
+                </span>
               )}
             </div>
           )}
         </div>
+
+        {sortedPosts.length > 0 ? (
+          <PostGrid posts={sortedPosts} />
+        ) : (
+          <div className="text-center py-10 bg-gray-100 rounded-lg">
+            {searchQuery || tags.length > 0 ? (
+              <div className="space-y-2">
+                <p className="text-xl font-medium text-gray-700">
+                  No posts found matching your search criteria:
+                </p>
+                <div className="text-gray-600">
+                  {searchQuery && <p>Text: &quot;{searchQuery}&quot;</p>}
+                  {tags.length > 0 && (
+                    <p>Tags: {tags.map((tag) => `#${tag}`).join(", ")}</p>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <p className="text-xl text-gray-700">No posts available</p>
+            )}
+          </div>
+        )}
       </div>
     </>
   );
