@@ -2,7 +2,7 @@
 
 import prisma from "@/lib/prisma";
 
-export async function getCurrentCompetition(title: string) {
+export async function getCompetitionByTitle(title: string) {
   const competition = await prisma.competition.findFirst({
     where: {
       title,
@@ -10,6 +10,33 @@ export async function getCurrentCompetition(title: string) {
   });
 
   return competition;
+}
+
+export async function getCompetitionById(id: string) {
+  const competition = await prisma.competition.findFirst({
+    where: {
+      id,
+    },
+  });
+
+  return competition;
+}
+
+export async function getPostsFromCompetitionById(id: string) {
+  const competition = await prisma.competition.findFirst({
+    where: {
+      id,
+    },
+    include: {
+      posts: {
+        include: {
+          ratings: true,
+        },
+      },
+    },
+  });
+
+  return competition?.posts ?? [];
 }
 
 export async function getCurrentCompetitionLeaderboard(title: string) {

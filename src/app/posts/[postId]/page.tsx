@@ -1,4 +1,3 @@
-
 import Image from "next/image";
 import prisma from "@/lib/prisma";
 import { notFound } from "next/navigation";
@@ -15,7 +14,6 @@ import SaveButton from "@/components/save-button";
 import CommentBox from "@/components/comment-box";
 import { getAverageRating } from "@/lib/utils";
 import ReportButton from "@/components/report-button";
-
 
 function AuthorInfo({
   image,
@@ -94,7 +92,6 @@ export default async function PostPage({
       },
     },
   });
-  
 
   if (!post) {
     notFound();
@@ -153,7 +150,6 @@ export default async function PostPage({
     return <div>ERROR: User not found</div>;
   }
 
-
   return (
     <>
       <Navbar />
@@ -167,9 +163,8 @@ export default async function PostPage({
 
           {/* Post container */}
           <Card className="bg-zinc-900 text-white rounded-xl overflow-hidden mb-10">
-
             {/* Post header */}
-            <div className="px-4 pb-2 flex justify-between items-center">
+            <div className="px-4 py-2 flex justify-between items-center">
               <h2 className="text-xl font-bold">{post.title}</h2>
               <div className="flex gap-2">
                 <ReportButton postId={postId} />
@@ -203,7 +198,6 @@ export default async function PostPage({
               </div>
               <SaveButton boards={user.boards} postId={postId} />
             </div>
-        
 
             {/* Your rating */}
             <div className="px-4 pb-2 flex items-center gap-2">
@@ -212,9 +206,9 @@ export default async function PostPage({
             </div>
 
             {/* Tags - placed below image with header */}
-            <div className="p-4 pb-2 flex flex-col space-y-2">
-              <h3 className="text-gray-400 mb-1">Tags</h3>
-              {post.postTags.length > 0 && (
+            {post.postTags.length > 0 && (
+              <div className="p-4 pb-2 flex flex-col space-y-2">
+                <h3 className="text-gray-400 mb-1">Tags</h3>
                 <div className="flex gap-2 flex-wrap">
                   {post.postTags.map((postTag) => (
                     <Button
@@ -225,8 +219,8 @@ export default async function PostPage({
                     </Button>
                   ))}
                 </div>
-              )}
-            </div>
+              </div>
+            )}
 
             {/* Comments */}
             {post.commentsEnabled && (
@@ -268,5 +262,3 @@ export default async function PostPage({
     </>
   );
 }
-
-

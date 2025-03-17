@@ -8,7 +8,7 @@ import { Trophy, Upload } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
-  getCurrentCompetition,
+  getCompetitionByTitle,
   getCurrentCompetitionLeaderboard,
   getPastCompetitions,
 } from "@/app/competitions/actions";
@@ -24,7 +24,7 @@ export default function CompetitionsPage() {
   useEffect(() => {
     const fetchCompetition = async () => {
       try {
-        const data = await getCurrentCompetition(CURRENT_COMPETITION_TITLE);
+        const data = await getCompetitionByTitle(CURRENT_COMPETITION_TITLE);
         setCompetition(data);
       } catch (error) {
         console.error("Failed to fetch competition:", error);
