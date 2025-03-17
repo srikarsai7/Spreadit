@@ -211,7 +211,20 @@ export default function MapLeaflet() {
     });
   };
 
-  if (!mapReady || (loading && markers.length === 0)) {
+  if (!mapReady || loading) {
+    if (markers.length === 0) {
+      return (
+        <div>
+          <Navbar />
+          <div className="flex justify-center items-center h-screen">
+            <div className="bg-gray-1800 text-gray-300 p-4 rounded-lg shadow-lg">
+              <p>No posts with location data found.</p>
+            </div>
+          </div>
+        </div>
+      );
+    }
+    else {
     return (
       <div>
         <Navbar />
@@ -222,6 +235,7 @@ export default function MapLeaflet() {
         </div>
       </div>
     );
+  }
   }
 
   return (
