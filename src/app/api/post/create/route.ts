@@ -8,7 +8,9 @@ export async function POST(request: Request) {
   try {
     // Validate session
     const { data: session } = await authClient.getSession({
-      fetchOptions: { headers: { cookie: request.headers.get("cookie") || "" } },
+      fetchOptions: {
+        headers: { cookie: request.headers.get("cookie") || "" },
+      },
     });
 
     console.log("Session:", session);
@@ -21,7 +23,8 @@ export async function POST(request: Request) {
     }
 
     // Parse and validate request body
-    const { title, imageUrl, caption, commentsEnabled, tags } = await request.json();
+    const { title, imageUrl, caption, commentsEnabled, tags, competitionId } =
+      await request.json();
     const tagList = Array.isArray(tags) ? tags : [];
 
     if (!title || !imageUrl) {
@@ -48,6 +51,7 @@ export async function POST(request: Request) {
         caption,
         commentsEnabled,
         authorId: session.user.id,
+        competitionId,
         postTags: {
           create: tagList.map((tagName: string) => ({
             tag: {
@@ -77,7 +81,7 @@ export async function POST(request: Request) {
       { status: 500 }
     );
   } finally {
-    await prisma.$disconnect(); 
+    await prisma.$disconnect();
   }
 }
 

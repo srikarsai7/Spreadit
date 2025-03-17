@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useSession } from "@/lib/auth-client";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 import Navbar from "@/components/navbar";
 
@@ -55,10 +55,13 @@ interface SandwichPost {
   created_at: string;
   commentsEnabled: boolean;
   tags: string[];
+  competitionId: string;
 }
 
 const SandwichPostForm: React.FC = () => {
   const router = useRouter();
+  const searchParams = useSearchParams();
+
   const [title, setTitle] = useState("");
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [caption, setCaption] = useState("");
@@ -67,10 +70,18 @@ const SandwichPostForm: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [commentsEnabled, setCommentsEnabled] = useState(true);
-  const [tags, setTags] = useState<string[]>([]); 
-  const [newTag, setNewTag] = useState(""); 
+  const [tags, setTags] = useState<string[]>([]);
+  const [newTag, setNewTag] = useState("");
+  const [competitionId, setCompetitionId] = useState<string | null>(null);
 
   const { data: session, isPending } = useSession();
+
+  useEffect(() => {
+    const competitionId = searchParams.get("competitionId");
+    if (competitionId) {
+      setCompetitionId(competitionId);
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     if (!isPending && !session) {
@@ -116,6 +127,7 @@ const SandwichPostForm: React.FC = () => {
           caption,
           commentsEnabled,
           tags,
+          competitionId,
         }),
       });
 
@@ -131,7 +143,7 @@ const SandwichPostForm: React.FC = () => {
       setImageFile(null);
       setCaption("");
       setCommentsEnabled(true);
-      setTags([]); 
+      setTags([]);
       router.push(`/posts/${createdPost.id}`);
     } catch (error) {
       setError(
@@ -153,7 +165,6 @@ const SandwichPostForm: React.FC = () => {
   const deleteTag = (tagToDelete: string) => {
     setTags(tags.filter((tag) => tag !== tagToDelete));
   };
-
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const toggleComments = (postId: string, enabled: boolean) => {
