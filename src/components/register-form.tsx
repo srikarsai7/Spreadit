@@ -7,14 +7,13 @@ import { Label } from "@/components/ui/label";
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
 import { signUp } from "@/lib/auth-client";
-import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 
 export function RegisterForm() {
   const [email, setEmail] = useState("");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [passwordConfirmation, setPasswordConfirmation] = useState("");
+  const [error, setError] = useState("");
   const router = useRouter();
   const [loading, setLoading] = useState(false);
 
@@ -57,21 +56,13 @@ export function RegisterForm() {
               id="password"
               type="password"
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={(e) => {
+                setPassword(e.target.value);
+              }}
               autoComplete="new-password"
               placeholder="Password"
             />
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="password">Confirm Password</Label>
-            <Input
-              id="password_confirmation"
-              type="password"
-              value={passwordConfirmation}
-              onChange={(e) => setPasswordConfirmation(e.target.value)}
-              autoComplete="new-password"
-              placeholder="Confirm Password"
-            />
+            {error && <p className="text-sm text-red-500">{error}</p>}
           </div>
           <Button
             type="submit"
@@ -90,9 +81,10 @@ export function RegisterForm() {
                   },
                   onRequest: () => {
                     setLoading(true);
+                    setError("");
                   },
                   onError: (ctx) => {
-                    toast.error(ctx.error.message);
+                    setError(ctx.error.message);
                   },
                   onSuccess: async () => {
                     router.push("/");
