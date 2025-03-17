@@ -11,8 +11,9 @@ export default async function CompetitionPage({
 }: {
   params: { competitionId: string };
 }) {
-  const competition = await getCompetitionById(params.competitionId);
-  const posts = await getPostsFromCompetitionById(params.competitionId);
+  const { competitionId } = await params;
+  const competition = await getCompetitionById(competitionId);
+  const posts = await getPostsFromCompetitionById(competitionId);
 
   return (
     <>

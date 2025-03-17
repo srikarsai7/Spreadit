@@ -14,7 +14,7 @@ import {
 } from "@/app/competitions/actions";
 import { Competition } from "@prisma/client";
 
-const CURRENT_COMPETITION_TITLE = "Best Sandwich: March 2025";
+const CURRENT_COMPETITION_TITLE = "Best Grilled Cheese: March 2025";
 
 export default function CompetitionsPage() {
   const [competition, setCompetition] = useState<Competition | null>(null);
@@ -145,7 +145,7 @@ export default function CompetitionsPage() {
                     {entry.title}
                   </h4>
                   <p className="text-zinc-400 text-sm">
-                    {entry.winner?.username || "No winner"}
+                    {"Winner: " + entry.winner?.username || "No winner"}
                   </p>
                   <p className="text-zinc-500 text-xs mt-1">
                     {new Date(entry.startDate).toLocaleDateString("en-US", {

@@ -96,6 +96,9 @@ export async function getPastCompetitions() {
     orderBy: {
       endDate: "desc",
     },
+    include: {
+      winner: true,
+    },
   });
 
   return competitions;

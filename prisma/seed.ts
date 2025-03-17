@@ -42,7 +42,7 @@ async function main() {
 
   const burgerCompetition = await prisma.competition.create({
     data: {
-      title: "Best Burger",
+      title: "Best Burger: January 2024",
       description: "January 2024 best burger competition",
       startDate: new Date("2024-01-01"),
       endDate: new Date("2024-01-31"),
@@ -52,10 +52,10 @@ async function main() {
 
   const grilledCheeseCompetition = await prisma.competition.create({
     data: {
-      title: "Best Grilled Cheese",
-      description: "February 2024 best grilled cheese competition",
-      startDate: new Date("2024-02-01"),
-      endDate: new Date("2024-02-28"),
+      title: "Best Grilled Cheese: March 2025",
+      description: "March 2025 best grilled cheese competition",
+      startDate: new Date("2025-03-01"),
+      endDate: new Date("2025-03-31"),
       winnerId: user.id,
     },
   });
@@ -80,12 +80,7 @@ async function main() {
         competitionId: burgerCompetition.id,
         name: "Burger Lover",
         iconUrl: "/hamburger.png",
-      },
-      {
-        userId: user.id,
-        competitionId: grilledCheeseCompetition.id,
-        name: "Grilled Cheese Enthusiast",
-        iconUrl: "/sandwich.png",
+        awardedAt: new Date("2024-01-31"),
       },
     ],
   });
@@ -98,16 +93,19 @@ async function main() {
       imageUrl:
         "https://o5h2p3zgqq.ufs.sh/f/4MFOpbnD35pLuPfPEUi9k7NKS9CJhAXPF3jerdngYRBs6v4O",
       commentsEnabled: true,
+      competitionId: burgerCompetition.id,
     },
   });
 
-  await prisma.post.create({
+  const post2 = await prisma.post.create({
     data: {
       authorId: user.id,
       title: "cheese pull",
       caption: "rate my cheese pull",
       imageUrl:
         "https://o5h2p3zgqq.ufs.sh/f/4MFOpbnD35pLlbNQHVjiLYCDJHSPupAO0TX6rKdl59MesxkW",
+      competitionId: grilledCheeseCompetition.id,
+      location: "San Luis Obispo",
     },
   });
 
@@ -124,6 +122,14 @@ async function main() {
       raterId: user.id,
       postId: post1.id,
       rating: 5,
+    },
+  });
+
+  await prisma.rating.create({
+    data: {
+      raterId: user.id,
+      postId: post2.id,
+      rating: 4,
     },
   });
 }
