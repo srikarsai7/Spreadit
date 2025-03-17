@@ -2,26 +2,28 @@
 
 ## Running
 
-1. Main setup:
-   ```bash
-   # Clone project
-   git clone git@github.com:CSC307Winter2025/SpreadIt.git
-   cd SpreadIt
+> [!NOTE]  
+> Docker will run the DB on port `5532`, so please make sure that port is free.
 
-   # Install packages
-   npm install
+```bash
+# 1. Clone project
+git clone git@github.com:CSC307Winter2025/SpreadIt.git
+cd SpreadIt
 
-   # Run database in Docker
-   docker compose up -d
+# 2. Install packages
+npm i
 
-   # Generate Prisma client and seed the database
-   npx prisma migrate reset
+# 3. Run database in Docker
+docker compose up -d
 
-   # Configure .env file
-   cp .env.example .env
-   open .env # macOS only
-   ```
-7. Get [uploadthing](https://uploadthing.com/dashboard) token (or we can email it) and set `UPLOADTHING_TOKEN` in `.env`
-8. Run the app: `npm run dev`
-9. Open [http://localhost:3000](http://localhost:3000)
-10. Register for an account (or use the default username and password: `grilled_cheese_123`)
+# 4. Generate Prisma client and seed the database
+npx prisma migrate reset
+
+# 5. Copy/configure .env file (no configuration needed currently)
+cp .env.example .env
+
+# 6. Run the app (should give you the URL to open as well)
+npm run dev
+
+# 7. Use the default username and password: "grilled_cheese_123" (or register for an account)
+```
