@@ -73,6 +73,7 @@ const SandwichPostForm: React.FC = () => {
   const [tags, setTags] = useState<string[]>([]);
   const [newTag, setNewTag] = useState("");
   const [competitionId, setCompetitionId] = useState<string | null>(null);
+  const [location, setLocation] = useState("");
 
   const { data: session, isPending } = useSession();
 
@@ -128,6 +129,7 @@ const SandwichPostForm: React.FC = () => {
           commentsEnabled,
           tags,
           competitionId,
+          location,
         }),
       });
 
@@ -265,6 +267,13 @@ const SandwichPostForm: React.FC = () => {
             {commentsEnabled ? "Comments enabled" : "Comments disabled"}
           </label>
         </div>
+
+        <Input
+          placeholder="Location (optional)"
+          value={location}
+          onChange={(e) => setLocation(e.target.value)}
+          disabled={isLoading}
+        />
 
         <Button onClick={handlePost} className="w-full" disabled={isLoading}>
           {isLoading ? "Posting..." : "Post"}

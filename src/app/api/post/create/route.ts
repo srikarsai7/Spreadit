@@ -23,7 +23,7 @@ export async function POST(request: Request) {
     }
 
     // Parse and validate request body
-    const { title, imageUrl, caption, commentsEnabled, tags, competitionId } =
+    const { title, imageUrl, caption, commentsEnabled, tags, competitionId, location } =
       await request.json();
     const tagList = Array.isArray(tags) ? tags : [];
 
@@ -43,7 +43,6 @@ export async function POST(request: Request) {
       );
     }
 
-    // Create the post with tags
     const post = await prisma.post.create({
       data: {
         title,
@@ -52,12 +51,13 @@ export async function POST(request: Request) {
         commentsEnabled,
         authorId: session.user.id,
         competitionId,
+        location,
         postTags: {
           create: tagList.map((tagName: string) => ({
             tag: {
               connectOrCreate: {
-                where: { tagId: generateTagId(tagName) }, // Use `tagId` in `where`
-                create: { tagId: generateTagId(tagName), name: tagName }, // Create new tag with `tagId`
+                where: { tagId: generateTagId(tagName) },
+                create: { tagId: generateTagId(tagName), name: tagName },
               },
             },
           })),
@@ -75,7 +75,6 @@ export async function POST(request: Request) {
     // Return the created post
     return NextResponse.json(post, { status: 201 });
   } catch (error) {
-    console.error("Error creating post:", error); // Log the error for debugging
     return NextResponse.json(
       { message: "An error occurred while creating the post" },
       { status: 500 }
