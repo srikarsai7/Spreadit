@@ -37,6 +37,13 @@ const banners = [
   ["Mix (Red)", "/banners/red-mix-banner.png"],
 ];
 
+const pfpDecorations = [
+  ["None", "border-transparent"],
+  ["Gold Border", "border-yellow-500"],
+  ["Blue Border", "border-blue-500"],
+  ["White Border", "border-white"],
+];
+
 async function updateProfile(formData: FormData) {
   "use server";
 
@@ -48,10 +55,11 @@ async function updateProfile(formData: FormData) {
 
   const bio = formData.get("bio") as string;
   const banner = formData.get("banner") as string;
+  const pfpDecoration = formData.get("pfpDecoration") as string;
 
   await prisma.user.update({
     where: { id: session.user.id },
-    data: { bio, banner },
+    data: { bio, banner, pfpDecoration },
   });
 
   revalidatePath("/profile");
@@ -78,6 +86,7 @@ export default async function ProfilePage({
       image: true,
       bio: true,
       banner: true,
+      pfpDecoration: true,
       writtenPosts: {
         include: {
           ratings: {
@@ -133,7 +142,7 @@ export default async function ProfilePage({
                   alt="Profile picture"
                   width={100}
                   height={100}
-                  className="rounded-full border-4 border-black"
+                  className={"rounded-full border-4 " + user.pfpDecoration}
                 />
                 <div className="flex items-center gap-2">
                   <h1 className="text-2xl font-semibold text-white">
@@ -168,24 +177,22 @@ export default async function ProfilePage({
                           </div>
 
                           <div className="grid gap-2">
-                            <Label htmlFor="picture-decoration">
-                              Profile Picture Decoration (WIP)
+                            <Label htmlFor="pfpDecoration">
+                              Profile Picture Decoration
                             </Label>
-                            <Select defaultValue="none">
+                            <Select
+                              name="pfpDecoration"
+                              defaultValue={user.pfpDecoration}
+                            >
                               <SelectTrigger>
                                 <SelectValue placeholder="Select decoration" />
                               </SelectTrigger>
                               <SelectContent>
-                                <SelectItem value="none">None</SelectItem>
-                                <SelectItem value="gold">
-                                  Gold Border
-                                </SelectItem>
-                                <SelectItem value="rainbow">
-                                  Rainbow Border
-                                </SelectItem>
-                                <SelectItem value="animated">
-                                  Animated Border
-                                </SelectItem>
+                                {pfpDecorations.map(([name, css], index) => (
+                                  <SelectItem key={index} value={css}>
+                                    {name}
+                                  </SelectItem>
+                                ))}
                               </SelectContent>
                             </Select>
                           </div>
