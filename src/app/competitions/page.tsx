@@ -6,8 +6,56 @@ import { Card } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Trophy, Upload } from "lucide-react";
 import Link from "next/link";
+import { useEffect, useState } from "react";
+import {
+  getCurrentCompetition,
+  getCurrentCompetitionLeaderboard,
+  getPastCompetitions,
+} from "@/app/competitions/actions";
+import { Competition } from "@prisma/client";
+
+const CURRENT_COMPETITION_TITLE = "Best Sandwich: March 2025";
 
 export default function CompetitionsPage() {
+  const [competition, setCompetition] = useState<Competition | null>(null);
+  const [leaderboard, setLeaderboard] = useState<any[]>([]);
+  const [pastCompetitions, setPastCompetitions] = useState<any[]>([]);
+
+  useEffect(() => {
+    const fetchCompetition = async () => {
+      try {
+        const data = await getCurrentCompetition(CURRENT_COMPETITION_TITLE);
+        setCompetition(data);
+      } catch (error) {
+        console.error("Failed to fetch competition:", error);
+      }
+    };
+
+    const fetchLeaderboard = async () => {
+      try {
+        const data = await getCurrentCompetitionLeaderboard(
+          CURRENT_COMPETITION_TITLE
+        );
+        setLeaderboard(data);
+      } catch (error) {
+        console.error("Failed to fetch leaderboard:", error);
+      }
+    };
+
+    const fetchPastCompetitions = async () => {
+      try {
+        const data = await getPastCompetitions();
+        setPastCompetitions(data);
+      } catch (error) {
+        console.error("Failed to fetch leaderboard:", error);
+      }
+    };
+
+    fetchCompetition();
+    fetchLeaderboard();
+    fetchPastCompetitions();
+  }, []);
+
   return (
     <>
       <Navbar />
@@ -17,18 +65,28 @@ export default function CompetitionsPage() {
           <div className="flex justify-between items-center">
             <div className="space-y-2">
               <h2 className="text-2xl font-bold text-white">
-                Best Burger 2024
+                {competition?.title || "No active competition"}
               </h2>
               <p className="text-white/80">
-                Show us your best burger creation!
+                {competition?.description ||
+                  "Check back later for new competitions"}
               </p>
             </div>
-            <Link href="/post?competition=best-burger-2024">
-              <Button className="bg-white text-purple-600 hover:bg-white/90">
-                <Upload className="mr-2 h-4 w-4" />
-                Submit Entry
-              </Button>
-            </Link>
+            {competition && (
+              <div className="flex gap-2">
+                <Link href={`/competitions/${competition.id}`}>
+                  <Button className="bg-white text-purple-600 hover:bg-white/90">
+                    View
+                  </Button>
+                </Link>
+                <Link href={`/post?competitionId=${competition.id}`}>
+                  <Button className="bg-white text-purple-600 hover:bg-white/90">
+                    <Upload className="mr-2 h-4 w-4" />
+                    Submit Entry
+                  </Button>
+                </Link>
+              </div>
+            )}
           </div>
         </Card>
 
@@ -42,40 +100,33 @@ export default function CompetitionsPage() {
             </TabsList>
             <TabsContent value="competition" className="mt-4">
               <div className="space-y-2 h-64 overflow-y-auto">
-                {[...Array(10)].map((_, i) => (
+                {leaderboard.map((entry, i) => (
                   <div
                     key={i}
                     className="flex items-center justify-between bg-zinc-800 p-3 rounded"
                   >
                     <div className="flex items-center gap-3">
                       <span className="text-white/60 w-6">{i + 1}</span>
-                      <span className="text-white">User {i + 1}</span>
+                      <span className="text-white">{entry.username}</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <Trophy className="h-4 w-4 text-yellow-500" />
-                      <span className="text-white">{100 - i * 5} pts</span>
+                      <span className="text-white">{entry.points} pts</span>
                     </div>
                   </div>
                 ))}
+                {leaderboard.length === 0 && (
+                  <div className="text-center text-gray-400 py-4">
+                    No entries yet
+                  </div>
+                )}
               </div>
             </TabsContent>
             <TabsContent value="global" className="mt-4">
               <div className="space-y-2 h-64 overflow-y-auto">
-                {[...Array(10)].map((_, i) => (
-                  <div
-                    key={i}
-                    className="flex items-center justify-between bg-zinc-800 p-3 rounded"
-                  >
-                    <div className="flex items-center gap-3">
-                      <span className="text-white/60 w-6">{i + 1}</span>
-                      <span className="text-white">Global User {i + 1}</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Trophy className="h-4 w-4 text-yellow-500" />
-                      <span className="text-white">{1000 - i * 50} pts</span>
-                    </div>
-                  </div>
-                ))}
+                <div className="text-center text-gray-400 py-4">
+                  Global rankings coming soon!
+                </div>
               </div>
             </TabsContent>
           </Tabs>
@@ -87,21 +138,23 @@ export default function CompetitionsPage() {
             Past Competitions
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {[...Array(6)].map((_, i) => (
-              <Card
-                key={i}
-                className="p-4 bg-zinc-900 hover:bg-zinc-800 transition-colors cursor-pointer"
-              >
-                <h4 className="text-lg font-medium text-white mb-2">
-                  Best Sandwich {2023 - i}
-                </h4>
-                <p className="text-zinc-400 text-sm">
-                  Winner: Master Chef {i + 1}
-                </p>
-                <p className="text-zinc-500 text-xs mt-1">
-                  December {2023 - i}
-                </p>
-              </Card>
+            {pastCompetitions.map((entry, i) => (
+              <Link href={`/competitions/${entry.id}`} key={i}>
+                <Card className="p-4 bg-zinc-900 hover:bg-zinc-800 transition-colors cursor-pointer">
+                  <h4 className="text-lg font-medium text-white mb-2">
+                    {entry.title}
+                  </h4>
+                  <p className="text-zinc-400 text-sm">
+                    {entry.winner?.username || "No winner"}
+                  </p>
+                  <p className="text-zinc-500 text-xs mt-1">
+                    {new Date(entry.startDate).toLocaleDateString("en-US", {
+                      month: "long",
+                      year: "numeric",
+                    })}
+                  </p>
+                </Card>
+              </Link>
             ))}
           </div>
         </div>
