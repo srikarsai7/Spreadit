@@ -11,6 +11,7 @@ import {
   getCompetitionByTitle,
   getCurrentCompetitionLeaderboard,
   getPastCompetitions,
+  getGlobalLeaderboard,
 } from "@/app/competitions/actions";
 import { Competition } from "@prisma/client";
 
@@ -20,6 +21,7 @@ export default function CompetitionsPage() {
   const [competition, setCompetition] = useState<Competition | null>(null);
   const [leaderboard, setLeaderboard] = useState<any[]>([]);
   const [pastCompetitions, setPastCompetitions] = useState<any[]>([]);
+  const [globalLeaderboard, setGlobalLeaderboard] = useState<any[]>([]);
 
   useEffect(() => {
     const fetchCompetition = async () => {
@@ -47,13 +49,23 @@ export default function CompetitionsPage() {
         const data = await getPastCompetitions();
         setPastCompetitions(data);
       } catch (error) {
-        console.error("Failed to fetch leaderboard:", error);
+        console.error("Failed to fetch past competitions:", error);
+      }
+    };
+
+    const fetchGlobalLeaderboard = async () => {
+      try {
+        const data = await getGlobalLeaderboard();
+        setGlobalLeaderboard(data);
+      } catch (error) {
+        console.error("Failed to fetch global leaderboard:", error);
       }
     };
 
     fetchCompetition();
     fetchLeaderboard();
     fetchPastCompetitions();
+    fetchGlobalLeaderboard();
   }, []);
 
   return (
@@ -124,9 +136,26 @@ export default function CompetitionsPage() {
             </TabsContent>
             <TabsContent value="global" className="mt-4">
               <div className="space-y-2 h-64 overflow-y-auto">
-                <div className="text-center text-gray-400 py-4">
-                  Global rankings coming soon!
-                </div>
+                {globalLeaderboard.map((entry, i) => (
+                  <div
+                    key={i}
+                    className="flex items-center justify-between bg-zinc-800 p-3 rounded"
+                  >
+                    <div className="flex items-center gap-3">
+                      <span className="text-white/60 w-6">{i + 1}</span>
+                      <span className="text-white">{entry.username}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Trophy className="h-4 w-4 text-yellow-500" />
+                      <span className="text-white">{entry.points} pts</span>
+                    </div>
+                  </div>
+                ))}
+                {globalLeaderboard.length === 0 && (
+                  <div className="text-center text-gray-400 py-4">
+                    No entries yet
+                  </div>
+                )}{" "}
               </div>
             </TabsContent>
           </Tabs>

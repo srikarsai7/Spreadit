@@ -103,3 +103,45 @@ export async function getPastCompetitions() {
 
   return competitions;
 }
+
+export async function getGlobalLeaderboard() {
+  const competitions = await prisma.competition.findMany({
+    include: {
+      posts: {
+        include: {
+          author: {
+            select: {
+              username: true,
+            },
+          },
+          ratings: {
+            select: {
+              rating: true,
+            },
+          },
+        },
+      },
+    },
+  });
+
+  const userPoints = new Map<string, number>();
+
+  competitions.forEach((competition) => {
+    competition.posts.forEach((post) => {
+      const ratings = post.ratings;
+      const totalPoints = ratings.reduce((sum, r) => sum + r.rating, 0);
+
+      const username = post.author.username || "Unknown";
+      userPoints.set(username, (userPoints.get(username) || 0) + totalPoints);
+    });
+  });
+
+  const leaderboard = Array.from(userPoints.entries())
+    .map(([username, points]) => ({
+      username,
+      points: Math.round(points * 10) / 10,
+    }))
+    .sort((a, b) => b.points - a.points);
+
+  return leaderboard;
+}
