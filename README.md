@@ -3,7 +3,8 @@
 ## Running
 
 > [!NOTE]  
-> Docker will run the DB on port `5532`, so please make sure that port is free.
+> Docker will run the DB on port `5532`, and Better Auth expects port `3000` to be the main application.
+> Please make sure those ports are free prior to running.
 
 ```bash
 # 1. Clone project
