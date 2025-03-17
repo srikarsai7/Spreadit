@@ -16,11 +16,11 @@ npm i
 # 3. Run database in Docker
 docker compose up -d
 
-# 4. Generate Prisma client and seed the database
-npx prisma migrate reset
-
-# 5. Copy/configure .env file (no configuration needed currently)
+# 4. Copy/configure .env file (no configuration needed currently)
 cp .env.example .env
+
+# 5. Generate Prisma client and seed the database
+npx prisma migrate reset
 
 # 6. Run the app (should give you the URL to open as well)
 npm run dev
