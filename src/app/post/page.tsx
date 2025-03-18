@@ -239,7 +239,7 @@ const SandwichPostForm: React.FC = () => {
           {tags.map((tag) => (
             <div
               key={tag}
-              className="flex items-center bg-gray-200 px-2 py-1 rounded-md"
+              className="flex items-center bg-gray-500 px-2 py-1 rounded-md"
             >
               <span>{tag}</span>
               <button
