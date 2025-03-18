@@ -57,6 +57,7 @@ export default async function PostPage({
       createdAt: true,
       averageRating: true,
       commentsEnabled: true,
+      location: true,
       ratings: {
         select: {
           rating: true,
@@ -205,9 +206,9 @@ export default async function PostPage({
               <StarRating postId={postId} existingRating={rating} />
             </div>
 
-            {/* Tags - placed below image with header */}
+            {/* Tags */}
             {post.postTags.length > 0 && (
-              <div className="p-4 pb-2 flex flex-col space-y-2">
+              <div className="px-4 pb-2 flex flex-col space-y-2">
                 <h3 className="text-gray-400 mb-1">Tags</h3>
                 <div className="flex gap-2 flex-wrap">
                   {post.postTags.map((postTag) => (
@@ -219,6 +220,14 @@ export default async function PostPage({
                     </Button>
                   ))}
                 </div>
+              </div>
+            )}
+
+            {/* Location */}
+            {post.location && (
+              <div className="px-4 pb-2 flex items-center gap-2">
+                <span className="text-gray-400">Location:</span>
+                <span className="text-gray-400 truncate">{post.location}</span>
               </div>
             )}
 
