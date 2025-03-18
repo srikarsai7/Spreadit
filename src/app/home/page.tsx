@@ -1,9 +1,8 @@
 import { auth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import PostGrid from "@/components/post-grid";
-import Navbar from "@/components/navbar-search";
+import Navbar from "@/components/navbar";
 import { headers } from "next/headers";
-
 
 export default async function HomePage({
   searchParams,
@@ -49,7 +48,7 @@ export default async function HomePage({
             tag: {
               name: {
                 equals: tag.trim(),
-                mode: "insensitive", 
+                mode: "insensitive",
               },
             },
           },
@@ -127,7 +126,7 @@ export default async function HomePage({
 
   return (
     <>
-      <Navbar />
+      <Navbar showSearch={true} />
       <div className="container mx-auto pt-20 px-4">
         <div className="flex justify-between items-center mb-6 mt-4">
           <h1 className="text-2xl font-bold">Posts</h1>

@@ -20,7 +20,7 @@ export default function BoardsForm({ onAddBoard, onCancel }: BoardsFormProps) {
   };
 
   return (
-    <div className="flex flex-col items-center gap-4">
+    <div className="flex flex-col items-center gap-4 bg-[#222222]">
       <Input
         type="text"
         placeholder="Enter Board Name"
