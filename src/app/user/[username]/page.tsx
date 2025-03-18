@@ -27,6 +27,7 @@ import PfpUploadButton from "@/components/pfp-upload-button";
 import { revalidatePath } from "next/cache";
 import PostGrid from "@/components/post-grid";
 import Navbar from "@/components/navbar";
+import Link from "next/link";
 
 const banners = [
   ["Sandwich (Red)", "/banners/red-sandwich-banner.png"],
@@ -130,6 +131,7 @@ export default async function ProfilePage({
             quality={100}
             className="object-cover"
           />
+          <div className="absolute inset-0 bg-gradient-to-b from-transparent to-black opacity-90" />
         </div>
 
         <div className="max-w-6xl mx-auto px-4 -mt-20 relative z-10">
@@ -148,8 +150,15 @@ export default async function ProfilePage({
                   <h1 className="text-2xl font-semibold text-white">
                     {username}
                   </h1>
-                  <Button variant="ghost" size="icon" className="rounded-full">
-                    <PlusCircle className="h-6 w-6 text-white" />
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="rounded-full"
+                    asChild
+                  >
+                    <Link href="/post">
+                      <PlusCircle className="h-6 w-6 text-white" />
+                    </Link>
                   </Button>
                 </div>
               </div>
