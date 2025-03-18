@@ -6,9 +6,10 @@ import { Input } from "@/components/ui/input";
 
 interface BoardsFormProps {
   onAddBoard: (boardName: string) => void;
+  onCancel: () => void;
 }
 
-export default function BoardsForm({ onAddBoard }: BoardsFormProps) {
+export default function BoardsForm({ onAddBoard, onCancel }: BoardsFormProps) {
   const [newBoardName, setNewBoardName] = useState("");
 
   const handleAddBoard = () => {
@@ -19,14 +20,20 @@ export default function BoardsForm({ onAddBoard }: BoardsFormProps) {
   };
 
   return (
-    <div className="flex flex-col items-center gap-2">
+    <div className="flex flex-col items-center gap-4">
       <Input
         type="text"
         placeholder="Enter Board Name"
         value={newBoardName}
         onChange={(e) => setNewBoardName(e.target.value)}
+        className="w-full"
       />
-      <Button onClick={handleAddBoard}>Add Board</Button>
+      <div className="flex gap-2">
+        <Button onClick={handleAddBoard}>Add Board</Button>
+        <Button variant="outline" onClick={onCancel}>
+          Cancel
+        </Button>
+      </div>
     </div>
   );
 }
