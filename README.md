@@ -2,9 +2,13 @@
 
 ## Running
 
-> [!NOTE]  
-> Docker will run the DB on port `5532`, and Better Auth expects port `3000` to be the main application.
-> Please make sure those ports are free prior to running.
+> [!NOTE]
+> Prior to running, ensure:
+> - Port `5532` is free for the Postgres Docker image
+> - Port `3000` is free for the NextJS application
+> - You have Node.js installed (v23.6.1 is known to work)
+> - You have Docker installed and running
+> - You have a Git SSH key set up with access to the CSC307Winter2025 GitHub org
 
 ```bash
 # 1. Clone project
