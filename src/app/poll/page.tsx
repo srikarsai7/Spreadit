@@ -80,7 +80,6 @@ const PollForm: React.FC = () => {
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
-      // Validate file type and size
       if (!file.type.startsWith("image/")) {
         setError("Please upload a valid image file.");
         return;
@@ -142,11 +141,9 @@ const PollForm: React.FC = () => {
         throw new Error(errorResponse.message || "Failed to create poll. Please try again.");
       }
   
-      // Parse the response to get the created poll
       const data = await response.json();
       const pollId = data.poll.id;
   
-      // Redirect to the newly created poll's page
       router.push(`/polls/${pollId}`);
     } catch (error) {
       setError(

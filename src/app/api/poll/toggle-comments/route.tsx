@@ -37,7 +37,6 @@ export async function POST(request: Request) {
       );
     }
 
-    // Find the poll first to check ownership
     const existingPoll = await prisma.poll.findUnique({
       where: { id: pollId },
     });
@@ -46,7 +45,6 @@ export async function POST(request: Request) {
       return NextResponse.json({ message: "Poll not found" }, { status: 404 });
     }
 
-    // Verify the user owns the poll
     if (existingPoll.authorId !== session.user.id) {
       return NextResponse.json(
         { message: "You can only toggle comments on your own polls" },
@@ -54,7 +52,6 @@ export async function POST(request: Request) {
       );
     }
 
-    // Update the poll's commentsEnabled field
     const updatedPoll = await prisma.poll.update({
       where: { id: pollId },
       data: { commentsEnabled },

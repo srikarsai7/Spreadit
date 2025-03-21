@@ -4,18 +4,16 @@ import prisma from "@/lib/prisma";
 
 export async function POST(request: Request) {
   try {
-    // Get the current session or user
     const { data: session } = await authClient.getSession({
       fetchOptions: {
         headers: {
-          cookie: request.headers.get("cookie") || "", // Pass the cookie header
+          cookie: request.headers.get("cookie") || "",
         },
       },
     });
 
-    console.log("Session:", session); // Debugging: Log the session
+    console.log("Session:", session);
 
-    // Check if the user is authenticated
     if (!session || !session.user?.id) {
       return NextResponse.json(
         { error: "You must be logged in to vote." },
@@ -25,7 +23,6 @@ export async function POST(request: Request) {
 
     const userId = session.user.id;
 
-    // Parse the request body
     const { pollId, optionId } = await request.json();
 
     if (!pollId || !optionId) {
@@ -35,7 +32,6 @@ export async function POST(request: Request) {
       );
     }
 
-    // Check if the poll and option exist
     const poll = await prisma.poll.findUnique({
       where: { id: pollId },
       include: { options: true },
@@ -56,7 +52,6 @@ export async function POST(request: Request) {
       );
     }
 
-    // Check if the user has already voted on this poll
     const existingVote = await prisma.pollVote.findFirst({
       where: {
         userId: userId,
@@ -71,7 +66,6 @@ export async function POST(request: Request) {
       );
     }
 
-    // Record the vote
     await prisma.pollVote.create({
       data: {
         userId: userId,

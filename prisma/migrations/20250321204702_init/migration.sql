@@ -3,12 +3,14 @@ CREATE TABLE "user" (
     "id" TEXT NOT NULL,
     "name" TEXT NOT NULL,
     "email" TEXT NOT NULL,
-    "emailVerified" BOOLEAN NOT NULL,
+    "emailVerified" BOOLEAN,
     "image" TEXT,
     "banner" TEXT NOT NULL DEFAULT '/banners/red-sandwich-banner.png',
+    "pfpDecoration" TEXT NOT NULL DEFAULT '',
     "createdAt" TIMESTAMP(3) NOT NULL,
     "updatedAt" TIMESTAMP(3) NOT NULL,
     "username" TEXT,
+    "displayUsername" TEXT,
     "bio" TEXT,
     "location" TEXT,
     "followersCount" INTEGER DEFAULT 0,
@@ -68,7 +70,6 @@ CREATE TABLE "post" (
     "title" TEXT NOT NULL,
     "imageUrl" TEXT NOT NULL,
     "caption" TEXT,
-    "tags" TEXT[],
     "location" TEXT,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
@@ -77,6 +78,8 @@ CREATE TABLE "post" (
     "favoritedById" TEXT,
     "averageRating" DOUBLE PRECISION,
     "userId" TEXT,
+    "restaurantId" TEXT,
+    "competitionId" TEXT,
 
     CONSTRAINT "post_pkey" PRIMARY KEY ("id")
 );
@@ -85,7 +88,7 @@ CREATE TABLE "post" (
 CREATE TABLE "poll" (
     "id" TEXT NOT NULL,
     "question" TEXT NOT NULL,
-    "imageUrl" TEXT NOT NULL,
+    "imageUrl" TEXT,
     "caption" TEXT,
     "tags" TEXT[],
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -118,15 +121,16 @@ CREATE TABLE "pollVote" (
 );
 
 -- CreateTable
-CREATE TABLE "comment" (
+CREATE TABLE "Comment" (
     "id" TEXT NOT NULL,
-    "authorId" TEXT NOT NULL,
-    "postId" TEXT NOT NULL,
     "content" TEXT NOT NULL,
+    "postId" TEXT,
+    "pollId" TEXT,
+    "authorId" TEXT NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
 
-    CONSTRAINT "comment_pkey" PRIMARY KEY ("id")
+    CONSTRAINT "Comment_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
@@ -205,6 +209,52 @@ CREATE TABLE "competitionParticipant" (
 );
 
 -- CreateTable
+CREATE TABLE "tags" (
+    "tagid" TEXT NOT NULL,
+    "tag" TEXT NOT NULL,
+
+    CONSTRAINT "tags_pkey" PRIMARY KEY ("tagid")
+);
+
+-- CreateTable
+CREATE TABLE "post_tags" (
+    "id" TEXT NOT NULL,
+    "postId" TEXT NOT NULL,
+    "tagId" TEXT NOT NULL,
+
+    CONSTRAINT "post_tags_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "restraunts" (
+    "restrauntId" TEXT NOT NULL,
+    "name" TEXT NOT NULL,
+    "location" TEXT NOT NULL,
+
+    CONSTRAINT "restraunts_pkey" PRIMARY KEY ("restrauntId")
+);
+
+-- CreateTable
+CREATE TABLE "postReport" (
+    "id" TEXT NOT NULL,
+    "postId" TEXT NOT NULL,
+    "reporterId" TEXT NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "postReport_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "pollReport" (
+    "id" TEXT NOT NULL,
+    "pollId" TEXT NOT NULL,
+    "reporterId" TEXT NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "pollReport_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
 CREATE TABLE "_BoardToPost" (
     "A" TEXT NOT NULL,
     "B" TEXT NOT NULL,
@@ -231,6 +281,15 @@ CREATE UNIQUE INDEX "rating_raterId_postId_key" ON "rating"("raterId", "postId")
 CREATE UNIQUE INDEX "badge_competitionId_key" ON "badge"("competitionId");
 
 -- CreateIndex
+CREATE UNIQUE INDEX "post_tags_postId_tagId_key" ON "post_tags"("postId", "tagId");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "postReport_postId_reporterId_key" ON "postReport"("postId", "reporterId");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "pollReport_pollId_reporterId_key" ON "pollReport"("pollId", "reporterId");
+
+-- CreateIndex
 CREATE INDEX "_BoardToPost_B_index" ON "_BoardToPost"("B");
 
 -- AddForeignKey
@@ -244,6 +303,12 @@ ALTER TABLE "post" ADD CONSTRAINT "post_authorId_fkey" FOREIGN KEY ("authorId") 
 
 -- AddForeignKey
 ALTER TABLE "post" ADD CONSTRAINT "post_favoritedById_fkey" FOREIGN KEY ("favoritedById") REFERENCES "user"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "post" ADD CONSTRAINT "post_restaurantId_fkey" FOREIGN KEY ("restaurantId") REFERENCES "restraunts"("restrauntId") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "post" ADD CONSTRAINT "post_competitionId_fkey" FOREIGN KEY ("competitionId") REFERENCES "competition"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "poll" ADD CONSTRAINT "poll_authorId_fkey" FOREIGN KEY ("authorId") REFERENCES "user"("id") ON DELETE CASCADE ON UPDATE CASCADE;
@@ -264,10 +329,13 @@ ALTER TABLE "pollVote" ADD CONSTRAINT "pollVote_pollOptionId_fkey" FOREIGN KEY (
 ALTER TABLE "pollVote" ADD CONSTRAINT "pollVote_userId_fkey" FOREIGN KEY ("userId") REFERENCES "user"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "comment" ADD CONSTRAINT "comment_authorId_fkey" FOREIGN KEY ("authorId") REFERENCES "user"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "Comment" ADD CONSTRAINT "Comment_postId_fkey" FOREIGN KEY ("postId") REFERENCES "post"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "comment" ADD CONSTRAINT "comment_postId_fkey" FOREIGN KEY ("postId") REFERENCES "post"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "Comment" ADD CONSTRAINT "Comment_pollId_fkey" FOREIGN KEY ("pollId") REFERENCES "poll"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Comment" ADD CONSTRAINT "Comment_authorId_fkey" FOREIGN KEY ("authorId") REFERENCES "user"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "rating" ADD CONSTRAINT "rating_postId_fkey" FOREIGN KEY ("postId") REFERENCES "post"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
@@ -301,6 +369,24 @@ ALTER TABLE "competitionParticipant" ADD CONSTRAINT "competitionParticipant_comp
 
 -- AddForeignKey
 ALTER TABLE "competitionParticipant" ADD CONSTRAINT "competitionParticipant_userId_fkey" FOREIGN KEY ("userId") REFERENCES "user"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "post_tags" ADD CONSTRAINT "post_tags_postId_fkey" FOREIGN KEY ("postId") REFERENCES "post"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "post_tags" ADD CONSTRAINT "post_tags_tagId_fkey" FOREIGN KEY ("tagId") REFERENCES "tags"("tagid") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "postReport" ADD CONSTRAINT "postReport_postId_fkey" FOREIGN KEY ("postId") REFERENCES "post"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "postReport" ADD CONSTRAINT "postReport_reporterId_fkey" FOREIGN KEY ("reporterId") REFERENCES "user"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "pollReport" ADD CONSTRAINT "pollReport_pollId_fkey" FOREIGN KEY ("pollId") REFERENCES "poll"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "pollReport" ADD CONSTRAINT "pollReport_reporterId_fkey" FOREIGN KEY ("reporterId") REFERENCES "user"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "_BoardToPost" ADD CONSTRAINT "_BoardToPost_A_fkey" FOREIGN KEY ("A") REFERENCES "board"("id") ON DELETE CASCADE ON UPDATE CASCADE;

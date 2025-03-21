@@ -40,6 +40,8 @@ model User {
   writtenPosts    Post[]                   @relation("WrittenPosts")
   favoritePosts   Post[]                   @relation("FavoritePosts")
   reports         PostReport[]
+  pollReports     PollReport[]
+
 
   @@unique([email])
   @@unique([username])
@@ -132,6 +134,7 @@ model Poll {
   comments        Comment[]
   author          User         @relation("WrittenPolls", fields: [authorId], references: [id], onDelete: Cascade)
   favoritedBy     User?        @relation("FavoritePolls", fields: [favoritedById], references: [id])
+  pollReports     PollReport[]
   options         PollOption[]
   userVotes       PollVote[]
 
@@ -298,4 +301,17 @@ model PostReport {
 
   @@unique([postId, reporterId])
   @@map("postReport")
+}
+
+
+model PollReport {
+  id         String   @id @default(uuid())
+  pollId     String
+  reporterId String
+  createdAt  DateTime @default(now())
+  poll       Poll     @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  reporter   User     @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+
+  @@unique([pollId, reporterId])
+  @@map("pollReport")
 }

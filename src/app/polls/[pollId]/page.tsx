@@ -45,7 +45,6 @@ export default async function PollPage({ params }: { params: { pollId: string } 
     return <div>Poll ID is missing.</div>;
   }
 
-  // Fetch the poll with its options, votes, and author
   const poll = await prisma.poll.findUnique({
     where: { id: pollId },
     select: {
@@ -93,17 +92,15 @@ export default async function PollPage({ params }: { params: { pollId: string } 
     notFound();
   }
 
-  // Get the current session
   const session = await auth.api.getSession({
     headers: await headers(),
   });
 
   const userId = session?.user.id;
   if (!userId) {
-    return <div>Not authenticated</div>; // Handle unauthenticated users
+    return <div>Not authenticated</div>;
   }
 
-  // Check if the current user has voted on this poll
   const userVote = poll.options.flatMap((option) =>
     option.votes.filter((vote) => vote.userId === userId)
   );

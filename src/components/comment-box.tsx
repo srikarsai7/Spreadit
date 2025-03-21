@@ -16,7 +16,6 @@ export default function CommentBox({ postId, pollId }: CommentBoxProps) {
     if (!comment.trim()) return;
 
     try {
-      // Send the request to the /api/comments endpoint
       const response = await fetch("/api/comments", {
         method: "POST",
         headers: {
@@ -32,7 +31,7 @@ export default function CommentBox({ postId, pollId }: CommentBoxProps) {
       if (!response.ok) throw new Error("Failed to post comment");
 
       setComment("");
-      window.location.reload(); // Refresh to show the new comment
+      window.location.reload();
     } catch (error) {
       console.error("Error posting comment:", error);
     }

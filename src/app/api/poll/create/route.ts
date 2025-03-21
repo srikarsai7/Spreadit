@@ -13,7 +13,6 @@ interface PollData {
 
 export async function POST(request: Request) {
   try {
-    // Fetch the session using authClient
     const { data: session } = await authClient.getSession({
       fetchOptions: {
         headers: {
@@ -34,12 +33,10 @@ export async function POST(request: Request) {
     const userId = session.user.id;
     console.log("Authenticated User ID:", userId);
 
-    // Parse the request body
     const { question, options, imageUrl, commentsEnabled }: PollData =
       await request.json();
     console.log("Request Body:", { question, options, imageUrl, commentsEnabled });
 
-    // Validate the input
     if (!question || options.length < 2 || options.some((option) => !option.trim())) {
       return NextResponse.json(
         { error: "Please provide a question and at least two valid options." },
@@ -47,7 +44,6 @@ export async function POST(request: Request) {
       );
     }
 
-    // Create the poll in the database
     const poll = await prisma.poll.create({
       data: {
         question,

@@ -294,15 +294,7 @@ export default async function ProfilePage({
               <p className="text-gray-300 leading-relaxed max-w-3xl">{bio}</p>
             </div>
 
-            {/* Polls Section */}
-            <div className="space-y-4">
-              <h2 className="text-xl font-semibold text-white">Polls</h2>
-              {user.writtenPolls.length > 0 ? (
-                <PollGrid polls={user.writtenPolls} />
-              ) : (
-                <div className="text-white text-center">No polls yet</div>
-              )}
-            </div>
+            
             {/* Posts Section */}
             <div className="space-y-4">
               <h2 className="text-xl font-semibold text-white">Posts</h2>
@@ -310,6 +302,15 @@ export default async function ProfilePage({
                 <PostGrid posts={user.writtenPosts} />
               ) : (
                 <div className="text-white text-center">No posts yet</div>
+              )}
+            </div>
+            {/* Polls Section */}
+            <div className="space-y-4">
+              <h2 className="text-xl font-semibold text-white">Polls</h2>
+              {user.writtenPolls.length > 0 ? (
+                <PollGrid polls={user.writtenPolls} />
+              ) : (
+                <div className="text-white text-center">No polls yet</div>
               )}
             </div>
           </div>

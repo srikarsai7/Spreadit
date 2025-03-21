@@ -28,7 +28,6 @@ export default async function HomePage({
   const sortBy = (sort as string) || "trending";
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   let whereCondition: any = {};
   const conditions = [];
 

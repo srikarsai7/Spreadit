@@ -5,12 +5,10 @@ import { NextResponse } from "next/server";
 
 export async function POST(request: Request) {
   try {
-    // Get the session
     const session = await auth.api.getSession({
       headers: await headers(),
     });
 
-    // Check if the user is authenticated
     if (!session?.user.id) {
       return NextResponse.json(
         { error: "You must be logged in to comment." },
@@ -18,10 +16,8 @@ export async function POST(request: Request) {
       );
     }
 
-    // Parse the request body
     const { postId, pollId, content } = await request.json();
 
-    // Validate input
     if (!content) {
       return NextResponse.json(
         { error: "Content is required." },
@@ -29,7 +25,6 @@ export async function POST(request: Request) {
       );
     }
 
-    // Ensure either postId or pollId is provided, but not both
     if (!postId && !pollId) {
       return NextResponse.json(
         { error: "Either postId or pollId is required." },
@@ -44,7 +39,6 @@ export async function POST(request: Request) {
       );
     }
 
-    // Check if the post or poll exists
     if (postId) {
       const post = await prisma.post.findUnique({
         where: { id: postId },
@@ -71,13 +65,12 @@ export async function POST(request: Request) {
       }
     }
 
-    // Create the comment
     const comment = await prisma.comment.create({
       data: {
         content,
-        postId: postId || null, // Explicitly set postId (or null)
-        pollId: pollId || null, // Explicitly set pollId (or null)
-        authorId: session.user.id, // Set the authorId from the session
+        postId: postId || null,
+        pollId: pollId || null,
+        authorId: session.user.id, 
       },
     });
 
