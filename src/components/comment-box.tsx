@@ -4,7 +4,12 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useState } from "react";
 
-export default function CommentBox({ postId }: { postId: string }) {
+interface CommentBoxProps {
+  postId?: string;
+  pollId?: string;
+}
+
+export default function CommentBox({ postId, pollId }: CommentBoxProps) {
   const [comment, setComment] = useState("");
 
   const handleSubmit = async () => {
@@ -18,6 +23,7 @@ export default function CommentBox({ postId }: { postId: string }) {
         },
         body: JSON.stringify({
           postId,
+          pollId,
           content: comment,
         }),
       });

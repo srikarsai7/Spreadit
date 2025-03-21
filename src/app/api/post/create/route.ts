@@ -6,7 +6,6 @@ const prisma = new PrismaClient();
 
 export async function POST(request: Request) {
   try {
-    // Validate session
     const { data: session } = await authClient.getSession({
       fetchOptions: {
         headers: { cookie: request.headers.get("cookie") || "" },
@@ -22,7 +21,6 @@ export async function POST(request: Request) {
       );
     }
 
-    // Parse and validate request body
     const { title, imageUrl, caption, commentsEnabled, tags, competitionId, location } =
       await request.json();
     const tagList = Array.isArray(tags) ? tags : [];
@@ -34,7 +32,6 @@ export async function POST(request: Request) {
       );
     }
 
-    // Validate tag names
     const invalidTags = tagList.filter((tag) => !isValidTagName(tag));
     if (invalidTags.length > 0) {
       return NextResponse.json(
@@ -72,8 +69,8 @@ export async function POST(request: Request) {
 
     console.log("Post created:", post);
 
-    // Return the created post
     return NextResponse.json(post, { status: 201 });
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   } catch (error) {
     return NextResponse.json(
       { message: "An error occurred while creating the post" },

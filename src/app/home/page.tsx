@@ -1,6 +1,7 @@
 import { auth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import PostGrid from "@/components/post-grid";
+import PollGrid from "@/components/poll-grid";
 import Navbar from "@/components/navbar";
 import { headers } from "next/headers";
 
@@ -69,6 +70,28 @@ export default async function HomePage({
       ratings: {
         orderBy: {
           createdAt: "desc",
+        },
+      },
+    },
+  });
+
+  const polls = await prisma.poll.findMany({
+    include: {
+      author: {
+        select: {
+          username: true,
+          image: true,
+        },
+      },
+      options: {
+        select: {
+          id: true,
+          optionText: true,
+          votes: {
+            select: {
+              userId: true,
+            },
+          },
         },
       },
     },
@@ -178,6 +201,17 @@ export default async function HomePage({
             )}
           </div>
         )}
+        {/* Polls Section */}
+        <div className="mt-12">
+          <h1 className="text-2xl font-bold mb-6">Polls</h1>
+          {polls.length > 0 ? (
+            <PollGrid polls={polls} />
+          ) : (
+            <div className="text-center py-10 bg-gray-100 rounded-lg">
+              <p className="text-xl text-gray-700">No polls available</p>
+            </div>
+          )}
+        </div>
       </div>
     </>
   );

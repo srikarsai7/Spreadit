@@ -42,13 +42,11 @@ export async function POST(request: Request) {
     });
 
     if (existingRating) {
-      // Update the rating if it already exists
       await prisma.rating.update({
         where: { id: existingRating.id },
         data: { rating },
       });
     } else {
-      // Create a new rating
       await prisma.rating.create({
         data: {
           raterId: session.user.id,

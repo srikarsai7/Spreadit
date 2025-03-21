@@ -10,6 +10,7 @@ import {
   PlusCircle,
   LocateIcon,
   Trophy,
+  BarChart2,
 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import SearchBar from "@/components/search-bar";
@@ -91,6 +92,13 @@ export default function Navbar({
           >
             <User size={20} />
             <span className="hidden sm:inline">Profile</span>
+          </Link>
+          <Link
+            href="/poll"
+            className="flex items-center space-x-2 p-2 hover:bg-red-700 rounded-lg"
+          >
+            <BarChart2 size={20} />
+            <span>Poll</span>
           </Link>
         </div>
       </div>
