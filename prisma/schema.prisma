@@ -118,7 +118,7 @@ model Post {
 model Poll {
   id              String       @id @default(uuid())
   question        String
-  imageUrl        String
+  imageUrl        String?
   caption         String?
   tags            String[]
   createdAt       DateTime     @default(now())
@@ -126,7 +126,7 @@ model Poll {
   commentsEnabled Boolean      @default(true)
   authorId        String
   favoritedById   String?
-  // comments        Comment[]
+  comments        Comment[]
   author          User         @relation("WrittenPolls", fields: [authorId], references: [id], onDelete: Cascade)
   favoritedBy     User?        @relation("FavoritePolls", fields: [favoritedById], references: [id])
   options         PollOption[]
@@ -160,18 +160,16 @@ model PollVote {
 }
 
 model Comment {
-  id        String   @id @default(uuid())
-  authorId  String
-  postId    String
-  // pollId    String
+  id        String   @id @default(cuid())
   content   String
+  postId    String?  
+  pollId    String?  
+  authorId  String   
+  post      Post?    @relation(fields: [postId], references: [id])
+  poll      Poll?    @relation(fields: [pollId], references: [id])
+  author    User     @relation(fields: [authorId], references: [id])
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  user      User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
-  // poll      Poll     @relation(fields: [pollId], references: [id], onDelete: Cascade)
-  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
-
-  @@map("comment")
 }
 
 model Rating {

@@ -13,6 +13,7 @@ import {
   Search,
   SortAsc,
   LocateIcon,
+  BarChart2,
 } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
@@ -75,7 +76,7 @@ export default function Navbar() {
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
 
-    let queryParams = new URLSearchParams();
+    const queryParams = new URLSearchParams();
 
     if (searchQuery.trim()) {
       queryParams.set("search", searchQuery.trim());
@@ -294,6 +295,14 @@ export default function Navbar() {
           >
             <PlusCircle size={20} />
             <span className="hidden sm:inline">Post</span>
+          </Link>
+        
+          <Link
+            href="/poll"
+            className="flex items-center space-x-1 p-2 hover:bg-red-700 rounded-lg"
+          >
+            <BarChart2 size={20} />
+            <span className="hidden sm:inline">Poll</span>
           </Link>
         </div>
       </div>

@@ -46,7 +46,7 @@ export default async function PostPage({
 }: {
   params: { postId: string };
 }) {
-  const { postId } = await params; // bad
+  const { postId } = params; // Fix: Remove `await`
 
   const post = await prisma.post.findUnique({
     where: { id: postId },
@@ -66,7 +66,7 @@ export default async function PostPage({
         select: {
           id: true,
           content: true,
-          user: {
+          author: { 
             select: {
               username: true,
               image: true,
@@ -229,8 +229,8 @@ export default async function PostPage({
                     >
                       <Avatar className="w-8 h-8 bg-zinc-700">
                         <Image
-                          src={comment.user.image || "/placeholder.svg"}
-                          alt={`${comment.user.username}'s profile picture`}
+                          src={comment.author.image || "/placeholder.svg"} // Use `author` instead of `user`
+                          alt={`${comment.author.username}'s profile picture`} // Use `author` instead of `user`
                           width={32}
                           height={32}
                           className="rounded-full object-cover"
@@ -238,9 +238,9 @@ export default async function PostPage({
                       </Avatar>
                       <div className="flex-1">
                         <div className="flex flex-col">
-                          <Link href={`/user/${comment.user.username}`}>
+                          <Link href={`/user/${comment.author.username}`}> {/* Use `author` instead of `user` */}
                             <span className="text-gray-400">
-                              {comment.user.username}
+                              {comment.author.username} {/* Use `author` instead of `user` */}
                             </span>
                           </Link>
                           <p className="mt-1">{comment.content}</p>

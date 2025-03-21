@@ -61,6 +61,7 @@ const SandwichPostForm: React.FC = () => {
   const [title, setTitle] = useState("");
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [caption, setCaption] = useState("");
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [posts, setPosts] = useState<SandwichPost[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -138,6 +139,7 @@ const SandwichPostForm: React.FC = () => {
     }
   };
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const toggleComments = (postId: string, enabled: boolean) => {
     fetch(`/api/post/toggle-comments`, {
       method: "POST",

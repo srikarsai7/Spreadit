@@ -26,6 +26,7 @@ import { DialogFooter } from "@/components/ui/dialog";
 import PfpUploadButton from "@/components/pfp-upload-button";
 import { revalidatePath } from "next/cache";
 import PostGrid from "@/components/post-grid";
+import PollGrid from "@/components/poll-grid"; 
 import Navbar from "@/components/navbar";
 
 const banners = [
@@ -83,6 +84,27 @@ export default async function ProfilePage({
           ratings: {
             select: {
               rating: true,
+            },
+          },
+        },
+      },
+      writtenPolls: {
+        include: {
+          author: {
+            select: {
+              username: true,
+              image: true,
+            },
+          },
+          options: {
+            select: {
+              id: true,
+              optionText: true,
+              votes: {
+                select: {
+                  userId: true,
+                },
+              },
             },
           },
         },
@@ -249,12 +271,24 @@ export default async function ProfilePage({
               <p className="text-gray-300 leading-relaxed max-w-3xl">{bio}</p>
             </div>
 
-            {/* Image Grid */}
-            {user.writtenPosts.length > 0 ? (
-              <PostGrid posts={user.writtenPosts} />
-            ) : (
-              <div className="text-white text-center">No posts yet</div>
-            )}
+            {/* Polls Section */}
+            <div className="space-y-4">
+              <h2 className="text-xl font-semibold text-white">Polls</h2>
+              {user.writtenPolls.length > 0 ? (
+                <PollGrid polls={user.writtenPolls} />
+              ) : (
+                <div className="text-white text-center">No polls yet</div>
+              )}
+            </div>
+            {/* Posts Section */}
+            <div className="space-y-4">
+              <h2 className="text-xl font-semibold text-white">Posts</h2>
+              {user.writtenPosts.length > 0 ? (
+                <PostGrid posts={user.writtenPosts} />
+              ) : (
+                <div className="text-white text-center">No posts yet</div>
+              )}
+            </div>
           </div>
         </div>
       </div>
