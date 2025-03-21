@@ -57,6 +57,7 @@ export default async function PostPage({
       createdAt: true,
       averageRating: true,
       commentsEnabled: true,
+      location: true,
       ratings: {
         select: {
           rating: true,
@@ -78,6 +79,16 @@ export default async function PostPage({
         select: {
           username: true,
           image: true,
+        },
+      },
+      postTags: {
+        select: {
+          tag: {
+            select: {
+              tagId: true,
+              name: true, // Access tag details here
+            },
+          },
         },
       },
     },
@@ -153,30 +164,8 @@ export default async function PostPage({
 
           {/* Post container */}
           <Card className="bg-zinc-900 text-white rounded-xl overflow-hidden mb-10">
-            {/* Tags */}
-            <div className="p-4 pb-2 flex gap-2">
-              <Button
-                size="sm"
-                className="rounded-full bg-blue-500 hover:bg-blue-600 text-white px-4 py-1 h-8"
-              >
-                Post
-              </Button>
-              <Button
-                size="sm"
-                className="rounded-full bg-fuchsia-500 hover:bg-fuchsia-600 text-white px-4 py-1 h-8"
-              >
-                Tag 1
-              </Button>
-              <Button
-                size="sm"
-                className="rounded-full bg-pink-500 hover:bg-pink-600 text-white px-4 py-1 h-8"
-              >
-                Restaurant Name
-              </Button>
-            </div>
-
             {/* Post header */}
-            <div className="px-4 pb-2 flex justify-between items-center">
+            <div className="px-4 py-2 flex justify-between items-center">
               <h2 className="text-xl font-bold">{post.title}</h2>
               <div className="flex gap-2">
                 <ReportButton postId={postId} />
@@ -212,10 +201,35 @@ export default async function PostPage({
             </div>
 
             {/* Your rating */}
-            <div className="px-4 pb-4 flex items-center gap-2">
+            <div className="px-4 pb-2 flex items-center gap-2">
               <span className="text-gray-400">Your rating:</span>
               <StarRating postId={postId} existingRating={rating} />
             </div>
+
+            {/* Tags */}
+            {post.postTags.length > 0 && (
+              <div className="px-4 pb-2 flex flex-col space-y-2">
+                <h3 className="text-gray-400 mb-1">Tags</h3>
+                <div className="flex gap-2 flex-wrap">
+                  {post.postTags.map((postTag) => (
+                    <Button
+                      key={postTag.tag.name}
+                      className="bg-red-500 text-white px-4 py-1 rounded-full hover:bg-red-600"
+                    >
+                      {postTag.tag.name}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Location */}
+            {post.location && (
+              <div className="px-4 pb-2 flex items-center gap-2">
+                <span className="text-gray-400">Location:</span>
+                <span className="text-gray-400 truncate">{post.location}</span>
+              </div>
+            )}
 
             {/* Comments */}
             {post.commentsEnabled && (

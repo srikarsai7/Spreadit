@@ -2,7 +2,7 @@ import { auth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import PostGrid from "@/components/post-grid";
 import PollGrid from "@/components/poll-grid";
-import Navbar from "@/components/navbar-search";
+import Navbar from "@/components/navbar";
 import { headers } from "next/headers";
 
 export default async function HomePage({
@@ -28,6 +28,7 @@ export default async function HomePage({
   const sortBy = (sort as string) || "trending";
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   let whereCondition: any = {};
   const conditions = [];
 
@@ -44,7 +45,16 @@ export default async function HomePage({
   if (tags.length > 0) {
     conditions.push({
       AND: tags.map((tag) => ({
-        tags: { has: tag.trim() },
+        postTags: {
+          some: {
+            tag: {
+              name: {
+                equals: tag.trim(),
+                mode: "insensitive",
+              },
+            },
+          },
+        },
       })),
     });
   }
@@ -140,7 +150,7 @@ export default async function HomePage({
 
   return (
     <>
-      <Navbar />
+      <Navbar showSearch={true} />
       <div className="container mx-auto pt-20 px-4">
         <div className="flex justify-between items-center mb-6 mt-4">
           <h1 className="text-2xl font-bold">Posts</h1>

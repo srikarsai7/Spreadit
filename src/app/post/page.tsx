@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useSession } from "@/lib/auth-client";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 import Navbar from "@/components/navbar";
 
@@ -54,10 +54,14 @@ interface SandwichPost {
   caption?: string;
   created_at: string;
   commentsEnabled: boolean;
+  tags: string[];
+  competitionId: string;
 }
 
 const SandwichPostForm: React.FC = () => {
   const router = useRouter();
+  const searchParams = useSearchParams();
+
   const [title, setTitle] = useState("");
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [caption, setCaption] = useState("");
@@ -66,8 +70,19 @@ const SandwichPostForm: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [commentsEnabled, setCommentsEnabled] = useState(true);
+  const [tags, setTags] = useState<string[]>([]);
+  const [newTag, setNewTag] = useState("");
+  const [competitionId, setCompetitionId] = useState<string | null>(null);
+  const [location, setLocation] = useState("");
 
   const { data: session, isPending } = useSession();
+
+  useEffect(() => {
+    const competitionId = searchParams.get("competitionId");
+    if (competitionId) {
+      setCompetitionId(competitionId);
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     if (!isPending && !session) {
@@ -112,6 +127,9 @@ const SandwichPostForm: React.FC = () => {
           imageUrl,
           caption,
           commentsEnabled,
+          tags,
+          competitionId,
+          location,
         }),
       });
 
@@ -127,6 +145,7 @@ const SandwichPostForm: React.FC = () => {
       setImageFile(null);
       setCaption("");
       setCommentsEnabled(true);
+      setTags([]);
       router.push(`/posts/${createdPost.id}`);
     } catch (error) {
       setError(
@@ -137,6 +156,16 @@ const SandwichPostForm: React.FC = () => {
     } finally {
       setIsLoading(false);
     }
+  };
+  const addTag = () => {
+    if (newTag.trim() && !tags.includes(newTag.trim())) {
+      setTags([...tags, newTag.trim()]);
+      setNewTag("");
+    }
+  };
+
+  const deleteTag = (tagToDelete: string) => {
+    setTags(tags.filter((tag) => tag !== tagToDelete));
   };
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -194,6 +223,35 @@ const SandwichPostForm: React.FC = () => {
           }
           disabled={isLoading}
         />
+        <div className="flex items-center space-x-2">
+          <Input
+            placeholder="Add a tag"
+            value={newTag}
+            onChange={(e) => setNewTag(e.target.value)}
+            disabled={isLoading}
+          />
+          <Button onClick={addTag} disabled={isLoading}>
+            Add Tag
+          </Button>
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          {tags.map((tag) => (
+            <div
+              key={tag}
+              className="flex items-center bg-gray-500 px-2 py-1 rounded-md"
+            >
+              <span>{tag}</span>
+              <button
+                type="button"
+                onClick={() => deleteTag(tag)}
+                className="ml-2 text-red-500 hover:text-red-700"
+              >
+                ×
+              </button>
+            </div>
+          ))}
+        </div>
 
         <div className="flex items-center space-x-2">
           <ToggleButton
@@ -209,6 +267,13 @@ const SandwichPostForm: React.FC = () => {
             {commentsEnabled ? "Comments enabled" : "Comments disabled"}
           </label>
         </div>
+
+        <Input
+          placeholder="Location (optional)"
+          value={location}
+          onChange={(e) => setLocation(e.target.value)}
+          disabled={isLoading}
+        />
 
         <Button onClick={handlePost} className="w-full" disabled={isLoading}>
           {isLoading ? "Posting..." : "Post"}

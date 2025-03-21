@@ -48,7 +48,7 @@ export default function CommentBox({ postId, pollId }: CommentBoxProps) {
       />
       <Button
         onClick={handleSubmit}
-        className="self-end bg-blue-500 hover:bg-blue-600"
+        className="self-end bg-blue-500 hover:bg-blue-600 text-white"
       >
         Post
       </Button>

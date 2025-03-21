@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSessionCookie } from "better-auth";
+import { getSessionCookie } from "better-auth/cookies";
 
 export async function middleware(request: NextRequest) {
   const sessionCookie = getSessionCookie(request);
@@ -10,5 +10,16 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/", "/signout", "/test", "/profile"],
+  matcher: [
+    "/",
+    "/boards",
+    "/boards/:path*",
+    "/competitions",
+    "/competitions/:path*",
+    "/home",
+    "/map",
+    "/post",
+    "/posts/:path*",
+    "/user/:path*",
+  ],
 };

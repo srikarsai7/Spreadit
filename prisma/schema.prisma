@@ -11,14 +11,16 @@ model User {
   id              String                   @id @default(uuid())
   name            String
   email           String
-  emailVerified   Boolean
+  emailVerified   Boolean?
   image           String?
   banner          String                   @default("/banners/red-sandwich-banner.png")
+  pfpDecoration   String                   @default("")
   createdAt       DateTime
   updatedAt       DateTime
   sessions        Session[]
   accounts        Account[]
   username        String?
+  displayUsername String?
   bio             String?
   location        String?
   followersCount  Int?                     @default(0)
@@ -93,7 +95,6 @@ model Post {
   title           String
   imageUrl        String
   caption         String?
-  tags            String[]
   location        String?
   createdAt       DateTime     @default(now())
   updatedAt       DateTime     @updatedAt
@@ -111,6 +112,8 @@ model Post {
   restaurant      Restaurant?  @relation(fields: [restaurantId], references: [restaurantId])
   restaurantId    String?
   reports         PostReport[]
+  competitionId   String?
+  competition     Competition? @relation(fields: [competitionId], references: [id])
 
   @@map("post")
 }
@@ -242,6 +245,7 @@ model Competition {
   badge        Badge?
   winner       User?                    @relation("CompetitionWinner", fields: [winnerId], references: [id])
   participants CompetitionParticipant[] @relation("CompetitionParticipants")
+  posts        Post[]
 
   @@map("competition")
 }

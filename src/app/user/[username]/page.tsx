@@ -28,6 +28,7 @@ import { revalidatePath } from "next/cache";
 import PostGrid from "@/components/post-grid";
 import PollGrid from "@/components/poll-grid"; 
 import Navbar from "@/components/navbar";
+import Link from "next/link";
 
 const banners = [
   ["Sandwich (Red)", "/banners/red-sandwich-banner.png"],
@@ -36,6 +37,13 @@ const banners = [
   ["Burger (Orange)", "/banners/orange-burger-banner.png"],
   ["Mix (Orange)", "/banners/orange-mix-banner.png"],
   ["Mix (Red)", "/banners/red-mix-banner.png"],
+];
+
+const pfpDecorations = [
+  ["None", "border-transparent"],
+  ["Gold Border", "border-yellow-500"],
+  ["Blue Border", "border-blue-500"],
+  ["White Border", "border-white"],
 ];
 
 async function updateProfile(formData: FormData) {
@@ -49,10 +57,11 @@ async function updateProfile(formData: FormData) {
 
   const bio = formData.get("bio") as string;
   const banner = formData.get("banner") as string;
+  const pfpDecoration = formData.get("pfpDecoration") as string;
 
   await prisma.user.update({
     where: { id: session.user.id },
-    data: { bio, banner },
+    data: { bio, banner, pfpDecoration },
   });
 
   revalidatePath("/profile");
@@ -79,6 +88,7 @@ export default async function ProfilePage({
       image: true,
       bio: true,
       banner: true,
+      pfpDecoration: true,
       writtenPosts: {
         include: {
           ratings: {
@@ -143,6 +153,7 @@ export default async function ProfilePage({
             quality={100}
             className="object-cover"
           />
+          <div className="absolute inset-0 bg-gradient-to-b from-transparent to-black opacity-90" />
         </div>
 
         <div className="max-w-6xl mx-auto px-4 -mt-20 relative z-10">
@@ -155,94 +166,106 @@ export default async function ProfilePage({
                   alt="Profile picture"
                   width={100}
                   height={100}
-                  className="rounded-full border-4 border-black"
+                  className={"rounded-full border-4 " + user.pfpDecoration}
                 />
                 <div className="flex items-center gap-2">
                   <h1 className="text-2xl font-semibold text-white">
                     {username}
                   </h1>
-                  <Button variant="ghost" size="icon" className="rounded-full">
-                    <PlusCircle className="h-6 w-6 text-white" />
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="rounded-full"
+                    asChild
+                  >
+                    <Link href="/post">
+                      <PlusCircle className="h-6 w-6 text-white" />
+                    </Link>
                   </Button>
                 </div>
               </div>
               {session.user.username === username && (
-                <Dialog>
-                  <DialogTrigger asChild>
-                    <Button>Edit Profile</Button>
-                  </DialogTrigger>
-                  <DialogContent>
-                    <form action={updateProfile}>
-                      <DialogHeader>
-                        <DialogTitle>Edit profile</DialogTitle>
-                      </DialogHeader>
-                      <div className="grid gap-6 py-6">
-                        <div className="grid gap-2">
-                          <Label htmlFor="profile-picture">
-                            Profile Picture
-                          </Label>
-                          <div className="flex items-end gap-4">
-                            <div className="flex items-center gap-2 w-full">
-                              <PfpUploadButton></PfpUploadButton>
+                <div className="flex gap-2">
+                  <Dialog>
+                    <DialogTrigger asChild>
+                      <Button>Edit Profile</Button>
+                    </DialogTrigger>
+                    <DialogContent>
+                      <form action={updateProfile}>
+                        <DialogHeader>
+                          <DialogTitle>Edit profile</DialogTitle>
+                        </DialogHeader>
+                        <div className="grid gap-6 py-6">
+                          <div className="grid gap-2">
+                            <Label htmlFor="profile-picture">
+                              Profile Picture
+                            </Label>
+                            <div className="flex items-end gap-4">
+                              <div className="flex items-center gap-2 w-full">
+                                <PfpUploadButton></PfpUploadButton>
+                              </div>
                             </div>
                           </div>
-                        </div>
 
-                        <div className="grid gap-2">
-                          <Label htmlFor="picture-decoration">
-                            Profile Picture Decoration (WIP)
-                          </Label>
-                          <Select defaultValue="none">
-                            <SelectTrigger>
-                              <SelectValue placeholder="Select decoration" />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="none">None</SelectItem>
-                              <SelectItem value="gold">Gold Border</SelectItem>
-                              <SelectItem value="rainbow">
-                                Rainbow Border
-                              </SelectItem>
-                              <SelectItem value="animated">
-                                Animated Border
-                              </SelectItem>
-                            </SelectContent>
-                          </Select>
-                        </div>
-                        <div className="grid gap-2">
-                          <Label htmlFor="banner">Banner</Label>
-                          <Select name="banner" defaultValue={banner}>
-                            <SelectTrigger>
-                              <SelectValue placeholder="Select banner" />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {banners.map(([name, url], index) => (
-                                <SelectItem key={index} value={url}>
-                                  {name}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        </div>
+                          <div className="grid gap-2">
+                            <Label htmlFor="pfpDecoration">
+                              Profile Picture Decoration
+                            </Label>
+                            <Select
+                              name="pfpDecoration"
+                              defaultValue={user.pfpDecoration}
+                            >
+                              <SelectTrigger>
+                                <SelectValue placeholder="Select decoration" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {pfpDecorations.map(([name, css], index) => (
+                                  <SelectItem key={index} value={css}>
+                                    {name}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </div>
+                          <div className="grid gap-2">
+                            <Label htmlFor="banner">Banner</Label>
+                            <Select name="banner" defaultValue={banner}>
+                              <SelectTrigger>
+                                <SelectValue placeholder="Select banner" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {banners.map(([name, url], index) => (
+                                  <SelectItem key={index} value={url}>
+                                    {name}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </div>
 
-                        <div className="grid gap-2">
-                          <Label htmlFor="bio">Bio</Label>
-                          <Textarea
-                            id="bio"
-                            name="bio"
-                            placeholder="Tell us about yourself..."
-                            defaultValue={bio}
-                            className="resize-none"
-                          />
+                          <div className="grid gap-2">
+                            <Label htmlFor="bio">Bio</Label>
+                            <Textarea
+                              id="bio"
+                              name="bio"
+                              placeholder="Tell us about yourself..."
+                              defaultValue={bio}
+                              className="resize-none"
+                            />
+                          </div>
+                          <DialogFooter>
+                            <DialogClose asChild>
+                              <Button type="submit">Save</Button>
+                            </DialogClose>
+                          </DialogFooter>
                         </div>
-                        <DialogFooter>
-                          <DialogClose asChild>
-                            <Button type="submit">Save</Button>
-                          </DialogClose>
-                        </DialogFooter>
-                      </div>
-                    </form>
-                  </DialogContent>
-                </Dialog>
+                      </form>
+                    </DialogContent>
+                  </Dialog>
+                  <Button variant="outline" asChild>
+                    <a href="/signout">Sign Out</a>
+                  </Button>
+                </div>
               )}
             </div>
 
